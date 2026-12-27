@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>余艳主任初诊信息完善</title>
-<!-- 引入 html2pdf.js 用于手机端直接生成与网页一致的 A4 PDF -->
+<!-- 引入 html2pdf.js 用于直接生成与网页一致的 A4 PDF -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
 <style>
 :root{
@@ -99,7 +99,15 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .status.saving{color:var(--warn)}
 .status.saving::before{background:#f59e0b}
 
-/* ===== 动态卡片 ===== */
+/* ===== 动态卡片 / 分组高亮 ===== */
+.sub-card{
+  background:#f8fafc;border:1px solid #dbe3ef;border-radius:12px;
+  padding:12px;margin:10px 0
+}
+.sub-card-title{
+  font-size:14px;font-weight:700;color:#1e3a8a;margin:0 0 8px;
+  padding-bottom:6px;border-bottom:1px dashed #cbd5e1
+}
 .repeat{
   border:1px solid var(--line);border-radius:12px;padding:12px;
   margin:10px 0;background:#fbfdff
@@ -155,6 +163,12 @@ details.repeat[open] summary::before{content:"▾ "}
 .confirm-panel h3{margin:0 0 8px;font-size:18px}
 .confirm-panel p{margin:0 0 18px;font-size:14px;color:var(--muted);line-height:1.6}
 .confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* ===== 微信/内置浏览器导出提示条 ===== */
+.tip-box{
+  margin-top:10px;padding:10px 12px;background:#fffbeb;border:1px solid #fde68a;
+  border-radius:10px;font-size:12.5px;color:#92400e;line-height:1.55
+}
 
 /* ===== 统一 Toast 提示（替代 alert） ===== */
 #toast{
@@ -318,6 +332,42 @@ details.repeat[open] summary::before{content:"▾ "}
           <option>已孕-试管</option>
         </select>
       </div>
+
+      <!-- 已孕-人工授精 补充信息 -->
+      <div id="q15IuiFields" class="sub-card hidden">
+        <div class="sub-card-title">当前人工授精妊娠信息</div>
+        <div class="grid">
+          <div class="q"><label>人工授精医院</label><input name="q15_iui_hospital" type="text" placeholder="请填写实施人工授精的医院名称"></div>
+          <div class="q"><label>人工授精时间</label><input name="q15_iui_date" type="date"></div>
+          <div class="q"><label>人授周期</label>
+            <select name="q15_iui_cycle">
+              <option value="">请选择</option>
+              <option>自然周期</option>
+              <option>促排卵周期</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- 已孕-试管 补充信息 -->
+      <div id="q15IvfFields" class="sub-card hidden">
+        <div class="sub-card-title">当前试管移植妊娠信息</div>
+        <div class="grid">
+          <div class="q"><label>移植时间</label><input name="q15_ivf_date" type="date"></div>
+          <div class="q"><label>移植医院</label><input name="q15_ivf_hospital" type="text" placeholder="请填写实施胚胎移植的医院名称"></div>
+          <div class="q"><label>移植周期</label>
+            <select name="q15_ivf_cycle">
+              <option value="">请选择</option>
+              <option>新鲜周期</option>
+              <option>自然周期</option>
+              <option>普通人工周期</option>
+              <option>降调-人工周期</option>
+            </select>
+          </div>
+          <div class="q"><label>移植胚胎</label><input name="q15_ivf_embryo" type="text" placeholder="例如：1枚D5囊胚4AA / 2枚D3胚胎"></div>
+        </div>
+      </div>
+
       <div class="grid">
         <div class="q"><label>16(1). 月经期（天） <span class="required">*</span></label><input name="q16_1" type="number" min="0" inputmode="numeric" required placeholder="例如：5"></div>
         <div class="q"><label>16(2). 月经周期（天） <span class="required">*</span></label><input name="q16_2" type="number" min="0" inputmode="numeric" required placeholder="例如：28"></div>
@@ -459,7 +509,10 @@ details.repeat[open] summary::before{content:"▾ "}
         <button type="button" class="pdf-btn" id="exportPdfBtn">导出 PDF</button>
       </div>
     </div>
-    <p class="hint">提示：部分手机浏览器内置环境下载 PDF 时若无反应，系统会自动切换为打印视图，选择“另存为 PDF”即可保存。</p>
+    <div id="inAppTip" class="tip-box hidden">
+      检测到您正在微信 / 内置浏览器中打开。内置浏览器可能会拦截直接下载文件，如点击导出无反应，请点击右上角 <strong>“···”</strong> 并选择 <strong>“在默认浏览器中打开”</strong>（Safari / Chrome / 手机自带浏览器），即可正常下载 Word 和 PDF。
+    </div>
+    <p class="hint">提示：部分手机浏览器下载 PDF 时若无反应，系统会自动切换为打印视图，选择“另存为 PDF”即可保存。</p>
   </section>
 
   <p class="foot">本版本答案仅保存在当前设备浏览器中；清除浏览器数据、更换设备或使用无痕模式可能导致数据丢失，请及时导出留存。</p>
@@ -502,16 +555,23 @@ details.repeat[open] summary::before{content:"▾ "}
 
 <script>
 const form = document.getElementById('survey');
-const key = 'yuyan_initial_questionnaire_v5';
+const key = 'yuyan_initial_questionnaire_v6';
 const statusEl = document.getElementById('status');
 const provinceEl = document.getElementById('province');
 const cityEl = document.getElementById('city');
 const districtEl = document.getElementById('district');
 const addressEl = document.getElementById('q2');
 
+/* ===== 检测微信/QQ等内置浏览器 ===== */
+const ua = navigator.userAgent.toLowerCase();
+const isInApp = /micromessenger|qq\/|mqqbrowser|weibo|dingtalk|alipay/.test(ua);
+if (isInApp) {
+  document.getElementById('inAppTip').classList.remove('hidden');
+}
+
 /* ===== 轻提示（替代 alert） ===== */
 let toastTimer = null;
-function showToast(msg, duration = 2400) {
+function showToast(msg, duration = 2600) {
   const el = document.getElementById('toast');
   el.textContent = msg;
   el.classList.add('show');
@@ -716,10 +776,16 @@ function toggleConditional() {
   setConditional('q27Detail', selected('q27') === '是');
   setConditional('q32Detail', selected('q32') === '是');
   setConditional('q33Detail', selected('q33') === '有');
+
+  // 第三部分：仅根据“15. 目前状态”控制对应补充信息
   const status = form.querySelector('[name="q15"]')?.value || '';
+  setConditional('q15IuiFields', status === '已孕-人工授精');
+  setConditional('q15IvfFields', status === '已孕-试管');
+
+  // 第四部分：仅根据“18. 怀孕方式”控制人授/试管信息；选“自怀”或其它时自动折叠隐藏
   const way = form.querySelector('[name="q18"]')?.value || '';
-  setConditional('iuiFields', status === '已孕-人工授精' || way === '人工授精');
-  setConditional('ivfFields', status === '已孕-试管' || way === '试管');
+  setConditional('iuiFields', way === '人工授精');
+  setConditional('ivfFields', way === '试管');
 }
 
 /* ===== 实时保存 / 恢复 ===== */
@@ -989,24 +1055,55 @@ function buildWordDocumentHTML(sections) {
   `;
 }
 
-function exportWord() {
-  const sections = collectReport();
-  const wordHTML = buildWordDocumentHTML(sections);
-  const blob = new Blob(['\ufeff', wordHTML], { type: 'application/msword;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = getExportFileName('doc');
-  document.body.appendChild(a);
-  a.click();
-  setTimeout(() => {
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  }, 400);
-  showToast('已开始下载 Word 文档（.doc）');
+/* ===== 手机端兼容下载工具（支持 Web Share API 兜底） ===== */
+async function triggerDownloadOrShare(blob, filename) {
+  // 1. 优先尝试手机系统原生“分享/保存文件”面板（iOS Safari / 部分安卓浏览器最稳）
+  try {
+    const file = new File([blob], filename, { type: blob.type });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: filename });
+      return 'shared';
+    }
+  } catch (e) {
+    if (e && e.name === 'AbortError') return 'cancelled';
+  }
+
+  // 2. 常规 <a> download 下载
+  try {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 1500);
+    return 'downloaded';
+  } catch (e) {
+    return 'failed';
+  }
 }
 
-/* ===== 导出 PDF（html2pdf.js 优先，失败降级 @media print） ===== */
+async function exportWord() {
+  const sections = collectReport();
+  const wordHTML = buildWordDocumentHTML(sections);
+  const filename = getExportFileName('doc');
+  const blob = new Blob(['\ufeff', wordHTML], { type: 'application/msword;charset=utf-8' });
+
+  const res = await triggerDownloadOrShare(blob, filename);
+  if (res === 'shared') {
+    showToast('已打开分享/保存面板，请选择“存储到文件”或发送');
+  } else if (res === 'downloaded') {
+    showToast(isInApp ? '如微信内未弹出下载，请右上角“在浏览器打开”重试' : '已开始下载 Word 文档（.doc）');
+  } else if (res === 'failed') {
+    showToast('当前环境拦截下载，请点击右上角“在浏览器打开”');
+  }
+}
+
+/* ===== 导出 PDF（html2pdf.js + 手机端 Share/Blob 兼容，失败降级 @media print） ===== */
 function fallbackPrint(html) {
   const pr = document.getElementById('printReport');
   pr.innerHTML = html;
@@ -1047,15 +1144,25 @@ async function exportPdf() {
 
   try {
     const target = holder.querySelector('#reportContent');
-    await window.html2pdf().set({
+    const worker = window.html2pdf().set({
       margin: [10, 10, 12, 10],
       filename,
       image: { type: 'jpeg', quality: 0.96 },
       html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
       jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
       pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
-    }).from(target).save();
-    showToast('PDF 已生成并开始下载');
+    }).from(target);
+
+    const pdfBlob = await worker.outputPdf('blob');
+    const res = await triggerDownloadOrShare(pdfBlob, filename);
+    if (res === 'shared') {
+      showToast('已打开分享/保存面板，请选择“存储到文件”或发送');
+    } else if (res === 'downloaded') {
+      showToast(isInApp ? '如微信内未弹出下载，请右上角“在浏览器打开”重试' : 'PDF 已生成并开始下载');
+    } else if (res === 'failed') {
+      showToast('直接下载受限，已为您切换打印另存为 PDF');
+      fallbackPrint(reportHTML);
+    }
   } catch (err) {
     showToast('直接下载失败，已为您切换打印另存为 PDF');
     fallbackPrint(reportHTML);
