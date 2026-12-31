@@ -41,7 +41,7 @@ h1{font-size:21px;margin:0 0 6px;line-height:1.35;color:var(--ink)}
 .q:last-child{border-bottom:0;padding-bottom:2px}
 .q>label,.q legend{font-weight:650;display:block;margin-bottom:8px;font-size:15px;color:#1e293b}
 .required{color:var(--danger);margin-left:2px}
-input[type=text],input[type=number],input[type=date],input[type=tel],select,textarea{
+input[type=text],input[type=number],input[type=date],input[type=month],input[type=tel],select,textarea{
   width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:12px;
   font:inherit;background:#fff;color:var(--ink);min-height:46px;font-size:16px;
   transition:border-color .15s,box-shadow .15s;
@@ -264,6 +264,11 @@ details.repeat[open] summary::before{content:"▾ "}
       <h2>一、基本信息</h2>
       <div class="grid">
         <div class="q"><label>1. 姓名 <span class="required">*</span></label><input name="q1" type="text" required autocomplete="name" placeholder="请输入真实姓名"></div>
+        <div class="q"><label>年龄 <span class="required">*</span></label>
+          <select name="q_age" id="qAge" required aria-label="年龄">
+            <option value="">请选择年龄</option>
+          </select>
+        </div>
         <div class="q"><label>2. 常住地 <span class="required">*</span></label>
           <select id="province" aria-label="省份" required><option value="">选择省/自治区/直辖市</option></select>
           <select id="city" aria-label="城市" required disabled style="margin-top:10px"><option value="">先选择省份</option></select>
@@ -275,7 +280,8 @@ details.repeat[open] summary::before{content:"▾ "}
         <div class="q"><label>4. 体重（kg） <span class="required">*</span></label><input name="q4" type="number" min="0" step="1" inputmode="decimal" required placeholder="例如：55"></div>
         <div class="q"><label>5. 血压（mmHg） <span class="required">*</span></label><input name="q5" type="text" placeholder="例如：120/80" required></div>
         <div class="q"><label>6. 联系电话 <span class="required">*</span></label><input name="q6" type="tel" inputmode="tel" autocomplete="tel" required placeholder="请输入手机号码"></div>
-        <div class="q"><label>7. 职业</label><input name="q7" type="text" placeholder="选填"></div>
+        <div class="q"><label>7. 职业 <span class="required">*</span></label><input name="q7" type="text" required placeholder="例如：教师、护士等"></div>
+        <div class="q"><label>既往看诊医院/医生</label><input name="q_prev_doctor" type="text" placeholder="例如：木棉花余艳"></div>
         <div class="q"><label>8. 了解途径（多选）</label>
           <div class="choices">
             <label><input type="checkbox" name="q8" value="小红书">小红书</label>
@@ -300,15 +306,15 @@ details.repeat[open] summary::before{content:"▾ "}
           </div>
         </div>
         <div id="marriedFields" class="grid">
-          <div class="q"><label>10. 结婚时间</label>
+          <div class="q"><label>10. 结婚时间 <span class="required">*</span></label>
             <div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">
-              <select name="q10_year" aria-label="结婚年份"></select>
-              <select name="q10_month" aria-label="结婚月份"></select>
+              <select name="q10_year" aria-label="结婚年份" required></select>
+              <select name="q10_month" aria-label="结婚月份" required></select>
             </div>
           </div>
           <div class="q"><label>11. 丈夫姓名</label><input name="q11" type="text"></div>
-          <div class="q"><label>12. 丈夫年龄</label><input name="q12" type="number" min="0" inputmode="numeric"></div>
-          <div class="q"><label>13. 丈夫联系电话</label><input name="q13" type="tel" inputmode="tel"></div>
+          <div class="q"><label>12. 丈夫年龄 <span class="required">*</span></label><input name="q12" type="number" min="0" inputmode="numeric" required></div>
+          <div class="q"><label>13. 丈夫联系电话 <span class="required">*</span></label><input name="q13" type="tel" inputmode="tel" required></div>
         </div>
         <div id="unmarriedFields" class="grid hidden">
           <div class="q"><label>紧急联系人电话</label><input name="emergency_phone" type="tel" inputmode="tel"></div>
@@ -371,10 +377,10 @@ details.repeat[open] summary::before{content:"▾ "}
       <div class="grid">
         <div class="q"><label>16(1). 月经期（天） <span class="required">*</span></label><input name="q16_1" type="number" min="0" inputmode="numeric" required placeholder="例如：5"></div>
         <div class="q"><label>16(2). 月经周期（天） <span class="required">*</span></label><input name="q16_2" type="number" min="0" inputmode="numeric" required placeholder="例如：28"></div>
-        <div class="q"><label>16(3). 末次月经时间</label><input name="q16_3" type="date"></div>
-        <div class="q"><label>16(4). 有无痛经</label><select name="q16_4"><option value="">请选择</option><option>无</option><option>轻</option><option>中</option><option>重</option></select></div>
-        <div class="q"><label>16(5). 有无血块</label><select name="q16_5"><option value="">请选择</option><option>无</option><option>有</option></select></div>
-        <div class="q"><label>16(6). 月经量</label><select name="q16_6"><option value="">请选择</option><option>少</option><option>正常</option><option>多</option></select></div>
+        <div class="q"><label>16(3). 末次月经时间 <span class="required">*</span></label><input name="q16_3" type="date" required></div>
+        <div class="q"><label>16(4). 有无痛经 <span class="required">*</span></label><select name="q16_4" required><option value="">请选择</option><option>无</option><option>轻度</option><option>中度</option><option>重度</option></select></div>
+        <div class="q"><label>16(5). 有无血块 <span class="required">*</span></label><select name="q16_5" required><option value="">请选择</option><option>无</option><option>有</option></select></div>
+        <div class="q"><label>16(6). 月经量 <span class="required">*</span></label><select name="q16_6" required><option value="">请选择</option><option>少</option><option>正常</option><option>多</option></select></div>
       </div>
     </section>
 
@@ -382,13 +388,20 @@ details.repeat[open] summary::before{content:"▾ "}
     <section class="section">
       <h2>四、孕产史及辅助生殖史</h2>
       <div class="grid">
-        <div class="q"><label>17(1). 怀孕次数</label><input name="q17_1" type="number" min="0" inputmode="numeric"></div>
-        <div class="q"><label>17(2). 顺产或剖宫产次数</label><input name="q17_2" type="number" min="0" inputmode="numeric"></div>
-        <div class="q"><label>17(3). 生化次数</label><input name="q17_3" type="number" min="0" inputmode="numeric"></div>
-        <div class="q"><label>17(4). 胎停次数</label><input name="q17_4" type="number" min="0" inputmode="numeric"></div>
+        <div class="q"><label>17(1). 怀孕次数 <span class="required">*</span></label><input name="q17_1" type="number" min="0" inputmode="numeric" required></div>
+        <div class="q"><label>17(2). 顺产或剖宫产次数 <span class="required">*</span></label><input name="q17_2" id="q17_2" type="number" min="0" inputmode="numeric" required></div>
+        <div class="q"><label>17(3). 生化次数 <span class="required">*</span></label><input name="q17_3" type="number" min="0" inputmode="numeric" required></div>
+        <div class="q"><label>17(4). 胎停次数 <span class="required">*</span></label><input name="q17_4" type="number" min="0" inputmode="numeric" required></div>
       </div>
-      <div class="q"><label>18. 怀孕方式</label>
-        <select name="q18">
+
+      <!-- 既往妊娠史（顺产/剖宫产次数 ≥ 1 时自动弹出） -->
+      <div id="pastBirthFields" class="sub-card hidden">
+        <div class="sub-card-title">既往妊娠史</div>
+        <div id="pastBirthList"></div>
+      </div>
+
+      <div class="q"><label>18. 怀孕方式 <span class="required">*</span></label>
+        <select name="q18" required>
           <option value="">请选择</option>
           <option>自怀</option>
           <option>人工授精</option>
@@ -413,8 +426,8 @@ details.repeat[open] summary::before{content:"▾ "}
 
     <!-- 五、异常妊娠史 -->
     <section class="section">
-      <h2>五、异常妊娠史</h2>
-      <p class="hint">如有生化妊娠、自然流产、胚胎停育、宫外孕、引产等经历，请点击“添加一段异常妊娠史”，每次经历单独填写。最多可添加20条；没有相关经历可不填写。</p>
+      <h2>五、异常妊娠史 <span class="required">*</span></h2>
+      <p class="hint">如有生化妊娠、自然流产、胚胎停育、宫外孕、引产、试管未着床等经历，请点击“添加一段异常妊娠史”，每次经历单独填写。最多可添加20条；没有相关经历可不填写。</p>
       <details class="repeat">
         <summary><strong>查看填写示例（点击展开）</strong></summary>
         <div class="hint" style="padding-top:8px">（时间）2026-10；（受孕方式）试管；（试管周期）降调人工周期；（移植胚胎数）1枚囊胚；（胚胎级别）D5 4AA；（孕周）孕7周；（结局）生化/胎停；（血HCG最高）2w；（流产方式）清宫/药流；（胚染）正常/未送；（孕期用药）肝素、阿司匹林、环孢素、粒细胞；（合并症）出血、春梦、腹痛、腹紧、肛门坠胀、姨妈感、腹泻。</div>
@@ -555,12 +568,16 @@ details.repeat[open] summary::before{content:"▾ "}
 
 <script>
 const form = document.getElementById('survey');
-const key = 'yuyan_initial_questionnaire_v6';
+const key = 'yuyan_initial_questionnaire_v7';
 const statusEl = document.getElementById('status');
 const provinceEl = document.getElementById('province');
 const cityEl = document.getElementById('city');
 const districtEl = document.getElementById('district');
 const addressEl = document.getElementById('q2');
+
+/* ===== 初始化年龄下拉（18 到 55） ===== */
+const ageSel = document.getElementById('qAge');
+ageSel.innerHTML = '<option value="">请选择年龄</option>' + Array.from({ length: 55 - 18 + 1 }, (_, i) => 18 + i).map(a => `<option value="${a}">${a}</option>`).join('');
 
 /* ===== 检测微信/QQ等内置浏览器 ===== */
 const ua = navigator.userAgent.toLowerCase();
@@ -647,6 +664,117 @@ cityEl.addEventListener('change', () => {
 });
 districtEl.addEventListener('change', updateAddress);
 
+/* ===== 动态：既往妊娠史（当顺产或剖宫产次数 >= 1 时自动弹出） ===== */
+const pastBirthFields = document.getElementById('pastBirthFields');
+const pastBirthList = document.getElementById('pastBirthList');
+const birthCountInput = document.getElementById('q17_2');
+
+function syncPastBirths(savedValues = null) {
+  const raw = parseInt(birthCountInput.value, 10);
+  const count = (!isNaN(raw) && raw >= 1) ? Math.min(raw, 10) : 0;
+
+  if (count === 0) {
+    pastBirthFields.classList.add('hidden');
+    pastBirthList.querySelectorAll('input,select,textarea').forEach(el => { el.disabled = true; });
+    return;
+  }
+
+  pastBirthFields.classList.remove('hidden');
+
+  // 保留当前已有输入值
+  const currentValues = savedValues ? { ...savedValues } : {};
+  if (!savedValues) {
+    pastBirthList.querySelectorAll('[name]').forEach(el => {
+      if (el.type === 'radio' || el.type === 'checkbox') {
+        if (el.checked) currentValues[el.name] = el.value;
+      } else {
+        currentValues[el.name] = el.value;
+      }
+    });
+  }
+
+  const existingCards = pastBirthList.querySelectorAll('.past-birth-card').length;
+  if (existingCards < count) {
+    for (let i = existingCards + 1; i <= count; i++) {
+      const card = document.createElement('div');
+      card.className = 'repeat past-birth-card';
+      card.dataset.index = i;
+      card.innerHTML = `
+        <div style="font-weight:700;font-size:14.5px;color:#1e293b;margin-bottom:6px">第 ${i} 次分娩记录</div>
+        <div class="grid">
+          <div class="q"><label>生产时间（年份）</label><input name="birth${i}_time" type="number" min="1970" max="2030" step="1" inputmode="numeric" placeholder="例如：2023"></div>
+          <div class="q"><label>生产方式</label>
+            <select name="birth${i}_mode">
+              <option value="">请选择</option>
+              <option>顺产</option>
+              <option>剖宫产</option>
+            </select>
+          </div>
+          <div class="q"><label>是否足月</label>
+            <select name="birth${i}_fullterm">
+              <option value="">请选择</option>
+              <option>是</option>
+              <option>否</option>
+            </select>
+          </div>
+          <div class="q"><label>性别</label>
+            <select name="birth${i}_gender">
+              <option value="">请选择</option>
+              <option>男</option>
+              <option>女</option>
+            </select>
+          </div>
+          <div class="q"><label>妊娠期特殊情况</label>
+            <select name="birth${i}_special" class="birthSpecial">
+              <option value="">请选择</option>
+              <option>无</option>
+              <option>有</option>
+            </select>
+          </div>
+          <div class="q birthSpecialDetail hidden"><label>妊娠期特殊情况说明</label>
+            <input name="birth${i}_special_detail" type="text" placeholder="如妊娠期糖尿病、妊娠期高血压、胎儿生长受限等" disabled>
+          </div>
+        </div>
+      `;
+      pastBirthList.appendChild(card);
+
+      const specialSel = card.querySelector('.birthSpecial');
+      const detailBox = card.querySelector('.birthSpecialDetail');
+      const detailInput = detailBox.querySelector('input');
+      const toggleSpecial = () => {
+        const hasSpecial = specialSel.value === '有';
+        detailBox.classList.toggle('hidden', !hasSpecial);
+        detailInput.disabled = !hasSpecial;
+      };
+      specialSel.addEventListener('change', () => { toggleSpecial(); save(); });
+      card.querySelectorAll('input,select').forEach(el => {
+        el.addEventListener('input', scheduleSave);
+        el.addEventListener('change', save);
+      });
+    }
+  } else if (existingCards > count) {
+    while (pastBirthList.querySelectorAll('.past-birth-card').length > count) {
+      pastBirthList.lastElementChild.remove();
+    }
+  }
+
+  // 恢复值并同步显隐与 disabled 状态
+  pastBirthList.querySelectorAll('.past-birth-card').forEach(card => {
+    card.querySelectorAll('input,select').forEach(el => {
+      el.disabled = false;
+      if (currentValues[el.name] !== undefined) el.value = currentValues[el.name];
+    });
+    const specialSel = card.querySelector('.birthSpecial');
+    const detailBox = card.querySelector('.birthSpecialDetail');
+    const hasSpecial = specialSel.value === '有';
+    detailBox.classList.toggle('hidden', !hasSpecial);
+    detailBox.querySelector('input').disabled = !hasSpecial;
+  });
+}
+
+birthCountInput.addEventListener('input', () => { syncPastBirths(); scheduleSave(); });
+birthCountInput.addEventListener('change', () => { syncPastBirths(); save(); });
+
 /* ===== 动态：异常妊娠史（最多 20 条） ===== */
 const preg = document.getElementById('pregnancies');
 let pregCount = 0;
@@ -704,6 +832,7 @@ function addPregnancy(values = {}, openCard = true) {
           <option>胚胎停育</option>
           <option>引产</option>
           <option>宫外孕</option>
+          <option>试管未着床</option>
           <option>其他</option>
         </select>
       </div>
@@ -840,6 +969,7 @@ function scheduleSave() {
 function restore(o) {
   preg.innerHTML = '';
   pregCount = 0;
+  pastBirthList.innerHTML = '';
   if (o.q10 && !o.q10_year) {
     const m = String(o.q10).match(/(\d{4})-(\d{1,2})/);
     if (m) { o.q10_year = m[1]; o.q10_month = m[2].padStart(2, '0'); }
@@ -867,6 +997,7 @@ function restore(o) {
     else if (el.type === 'radio') el.checked = v === el.value;
     else el.value = Array.isArray(v) ? v[0] : v;
   }
+  syncPastBirths(o);
   toggleConditional();
 }
 function restoreCurrent() {
@@ -894,6 +1025,8 @@ document.getElementById('confirmClearBtn').onclick = () => {
   form.reset();
   preg.innerHTML = '';
   pregCount = 0;
+  pastBirthList.innerHTML = '';
+  syncPastBirths();
   fillSelect(cityEl, [], '先选择省份');
   cityEl.disabled = true;
   fillSelect(districtEl, [], '再选择区/县');
@@ -936,7 +1069,7 @@ function collectReport() {
     const title = cleanLabel(sec.querySelector('h2')?.innerText);
     const items = [];
     sec.querySelectorAll('.q').forEach(q => {
-      if (q.closest('#pregnancies') || q.closest('.hidden')) return;
+      if (q.closest('#pregnancies') || q.closest('#pastBirthList') || q.closest('.hidden')) return;
       const label = cleanLabel(q.querySelector('label')?.innerText);
       if (!label) return;
       let value = readQValue(q);
@@ -949,6 +1082,24 @@ function collectReport() {
     });
     if (items.length) sections.push({ title, items });
   });
+
+  // 既往妊娠史（如有）
+  if (!pastBirthFields.classList.contains('hidden')) {
+    const birthGroups = [];
+    [...pastBirthList.querySelectorAll('.past-birth-card')].forEach((card, idx) => {
+      const sub = [];
+      card.querySelectorAll('.q').forEach(q => {
+        if (q.classList.contains('hidden')) return;
+        const label = cleanLabel(q.querySelector('label')?.innerText);
+        const value = readQValue(q);
+        if (label && value) sub.push({ label, value });
+      });
+      if (sub.length) birthGroups.push({ title: '第 ' + (idx + 1) + ' 次分娩记录', sub });
+    });
+    if (birthGroups.length) {
+      sections.push({ title: '四（附）、既往妊娠史', groups: birthGroups });
+    }
+  }
 
   const cards = [...preg.querySelectorAll('details.repeat')];
   const groups = [];
