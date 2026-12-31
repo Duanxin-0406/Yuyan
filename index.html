@@ -4,8 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>余艳主任初诊信息完善</title>
-<!-- 引入 html2pdf.js 用于直接生成与网页一致的 A4 PDF -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
 <style>
 :root{
   --blue:#2563eb;--blue-dark:#1d4ed8;--blue-soft:#eef3fc;
@@ -77,7 +75,6 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .outline{background:#fff;color:var(--blue);border:1.5px solid var(--blue)}
 .danger{background:var(--danger-bg);color:#991b1b}
 .word-btn{background:#1e40af;color:#fff}
-.pdf-btn{background:#0f766e;color:#fff}
 
 /* ===== 顶部悬浮工具栏 ===== */
 .toolbar{
@@ -244,9 +241,9 @@ details.repeat[open] summary::before{content:"▾ "}
 <main class="wrap">
   <header class="hero">
     <h1>余艳主任初诊信息完善</h1>
-    <div class="sub">手机填写版 · 实时保存 · 支持导出 Word / PDF</div>
+    <div class="sub">手机填写版 · 实时保存 · 支持导出 Word</div>
     <p class="hint">
-      请根据实际情况填写，带 <span class="required">*</span> 为必填项。每填一项都会自动保存到本机浏览器，不小心退出后再次打开仍会自动恢复。填写完成后可在页面底部<strong>预览导出效果</strong>，并一键导出与网页排版完全一致的 <strong>Word（.doc）</strong> 或 <strong>PDF</strong> 文件留存。
+      请根据实际情况填写，带 <span class="required">*</span> 为必填项。每填一项都会自动保存到本机浏览器，不小心退出后再次打开仍会自动恢复。填写完成后可在页面底部<strong>预览导出效果</strong>，并导出 Word（.doc）文件留存。
     </p>
   </header>
 
@@ -285,6 +282,7 @@ details.repeat[open] summary::before{content:"▾ "}
         <div class="q"><label>8. 了解途径（多选）</label>
           <div class="choices">
             <label><input type="checkbox" name="q8" value="小红书">小红书</label>
+            <label><input type="checkbox" name="q8" value="抖音">抖音</label>
             <label><input type="checkbox" name="q8" value="微信公众号">微信公众号</label>
             <label><input type="checkbox" name="q8" value="朋友推荐">朋友推荐</label>
             <label><input type="checkbox" name="q8" value="医生推荐">医生推荐</label>
@@ -306,13 +304,31 @@ details.repeat[open] summary::before{content:"▾ "}
           </div>
         </div>
         <div id="marriedFields" class="grid">
+          <div class="q"><label>婚姻类型 <span class="required">*</span></label>
+            <div class="choices">
+              <label><input type="radio" name="q_marriage_type" value="初婚" required>初婚</label>
+              <label><input type="radio" name="q_marriage_type" value="再婚">再婚</label>
+            </div>
+          </div>
+          <div id="remarriageFields" class="sub-card hidden">
+            <div class="q"><label>与前夫是否有子女 <span class="required">*</span></label>
+              <div class="choices">
+                <label><input type="radio" name="q_exhusband_children" value="有" required>有</label>
+                <label><input type="radio" name="q_exhusband_children" value="无">无</label>
+              </div>
+            </div>
+            <div id="exhusbandBirthFields" class="q hidden">
+              <label>与前夫的生育史 <span class="required">*</span></label>
+              <textarea name="q_exhusband_birth_history" required placeholder="例如：2020年与前夫足月顺产一子，现体健。"></textarea>
+            </div>
+          </div>
           <div class="q"><label>10. 结婚时间 <span class="required">*</span></label>
             <div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">
               <select name="q10_year" aria-label="结婚年份" required></select>
               <select name="q10_month" aria-label="结婚月份" required></select>
             </div>
           </div>
-          <div class="q"><label>11. 丈夫姓名</label><input name="q11" type="text"></div>
+          <div class="q"><label>11. 丈夫姓名 <span class="required">*</span></label><input name="q11" type="text" required></div>
           <div class="q"><label>12. 丈夫年龄 <span class="required">*</span></label><input name="q12" type="number" min="0" inputmode="numeric" required></div>
           <div class="q"><label>13. 丈夫联系电话 <span class="required">*</span></label><input name="q13" type="tel" inputmode="tel" required></div>
         </div>
@@ -514,18 +530,14 @@ details.repeat[open] summary::before{content:"▾ "}
   <!-- 底部导出操作栏 -->
   <section class="section export-bar">
     <h2>导出与保存报告</h2>
-    <p class="hint" style="margin-top:0">导出后的 Word 与 PDF 将严格采用统一的 A4 双栏表格排版，与预览效果完全一致。</p>
+    <p class="hint" style="margin-top:0">导出的 Word 将采用统一的 A4 双栏表格排版，与预览效果一致。</p>
     <div class="export-actions">
       <button type="button" class="outline" id="previewReportBtn">预览导出效果</button>
-      <div class="export-grid">
-        <button type="button" class="word-btn" id="exportWordBtn">导出 Word</button>
-        <button type="button" class="pdf-btn" id="exportPdfBtn">导出 PDF</button>
-      </div>
+      <button type="button" class="word-btn" id="exportWordBtn">导出 Word</button>
     </div>
     <div id="inAppTip" class="tip-box hidden">
-      检测到您正在微信 / 内置浏览器中打开。内置浏览器可能会拦截直接下载文件，如点击导出无反应，请点击右上角 <strong>“···”</strong> 并选择 <strong>“在默认浏览器中打开”</strong>（Safari / Chrome / 手机自带浏览器），即可正常下载 Word 和 PDF。
+      检测到您正在微信 / 内置浏览器中打开。内置浏览器可能会拦截直接下载文件，如点击导出无反应，请点击右上角 <strong>“···”</strong> 并选择 <strong>“在默认浏览器中打开”</strong>（Safari / Chrome / 手机自带浏览器），即可正常下载 Word。
     </div>
-    <p class="hint">提示：部分手机浏览器下载 PDF 时若无反应，系统会自动切换为打印视图，选择“另存为 PDF”即可保存。</p>
   </section>
 
   <p class="foot">本版本答案仅保存在当前设备浏览器中；清除浏览器数据、更换设备或使用无痕模式可能导致数据丢失，请及时导出留存。</p>
@@ -541,9 +553,8 @@ details.repeat[open] summary::before{content:"▾ "}
     <div class="modal-body">
       <div id="reportStage"></div>
     </div>
-    <div class="modal-footer">
+    <div class="modal-footer" style="grid-template-columns:1fr">
       <button type="button" class="word-btn" id="modalExportWordBtn">导出 Word</button>
-      <button type="button" class="pdf-btn" id="modalExportPdfBtn">导出 PDF</button>
     </div>
   </div>
 </div>
@@ -552,7 +563,7 @@ details.repeat[open] summary::before{content:"▾ "}
 <div id="clearModal" class="modal-backdrop confirm-backdrop hidden" role="dialog" aria-modal="true">
   <div class="confirm-panel">
     <h3>确认清空重填？</h3>
-    <p>此操作将清除当前已填写的所有内容以及本机自动保存的记录，且无法恢复。建议先导出 Word 或 PDF 留存。</p>
+    <p>此操作将清除当前已填写的所有内容以及本机自动保存的记录，且无法恢复。建议先导出 Word 留存。</p>
     <div class="confirm-actions">
       <button type="button" class="secondary" id="cancelClearBtn">取消</button>
       <button type="button" class="danger" id="confirmClearBtn">确认清空</button>
@@ -823,7 +834,6 @@ function addPregnancy(values = {}, openCard = true) {
         </select>
       </div>
       <div class="q pregIvfFields hidden"><label>胚胎级别</label><input name="preg${i}_embryo_grade" type="text" placeholder="例如：D3胚胎8细胞、II级；D5囊胚4AA" disabled></div>
-      <div class="q"><label>孕周</label><input name="preg${i}_week" type="text" placeholder="例如：孕7周"></div>
       <div class="q"><label>结局</label>
         <select name="preg${i}_outcome">
           <option value="">请选择</option>
@@ -836,10 +846,11 @@ function addPregnancy(values = {}, openCard = true) {
           <option>其他</option>
         </select>
       </div>
-      <div class="q"><label>血HCG最高</label><input name="preg${i}_hcg" type="text" placeholder="例如：2w；不清楚可填不详"></div>
-      <div class="q"><label>流产方式</label><input name="preg${i}_miscarriage" type="text" placeholder="例如：清宫/药流/自然流产"></div>
-      <div class="q"><label>胚染</label><input name="preg${i}_pgt" type="text" placeholder="例如：正常/未送/异常/不详"></div>
-      <div class="q"><label>孕期用药</label><input name="preg${i}_medication" type="text" placeholder="例如：肝素、阿司匹林；无则填无"></div>
+      <div class="q pregOutcomeFields"><label>孕周</label><input name="preg${i}_week" type="text" placeholder="例如：孕7周"></div>
+      <div class="q pregOutcomeFields"><label>血HCG最高</label><input name="preg${i}_hcg" type="text" placeholder="例如：2w；不清楚可填不详"></div>
+      <div class="q pregOutcomeFields"><label>流产方式</label><input name="preg${i}_miscarriage" type="text" placeholder="例如：清宫/药流/自然流产"></div>
+      <div class="q pregOutcomeFields"><label>胚染</label><input name="preg${i}_pgt" type="text" placeholder="例如：正常/未送/异常/不详"></div>
+      <div class="q pregMedicationField"><label class="pregMedicationLabel">孕期用药</label><input name="preg${i}_medication" type="text" placeholder="例如：肝素、阿司匹林；无则填无"></div>
       <div class="q"><label>合并症</label><input name="preg${i}_complication" type="text" placeholder="例如：出血、腹痛；无则填无"></div>
     </div>
     <button type="button" class="danger removePreg" style="margin-top:8px">删除这段记录</button>
@@ -856,7 +867,19 @@ function addPregnancy(values = {}, openCard = true) {
     });
   };
   d.querySelector('.pregConception').addEventListener('change', () => { toggleIvf(); save(); });
+  const toggleOutcome = () => {
+    const noImplantation = d.querySelector(`[name="preg${i}_outcome"]`).value === '试管未着床';
+    d.querySelectorAll('.pregOutcomeFields').forEach(box => {
+      box.classList.toggle('hidden', noImplantation);
+      box.querySelectorAll('input,select,textarea').forEach(el => { el.disabled = noImplantation; });
+    });
+    const medicationLabel = d.querySelector('.pregMedicationLabel');
+    medicationLabel.textContent = noImplantation ? '用药情况' : '孕期用药';
+    d.querySelector(`[name="preg${i}_medication"]`).placeholder = noImplantation ? '请填写本次移植/治疗期间的用药情况；无则填无' : '例如：肝素、阿司匹林；无则填无';
+  };
+  d.querySelector(`[name="preg${i}_outcome"]`).addEventListener('change', () => { toggleOutcome(); save(); });
   toggleIvf();
+  toggleOutcome();
   d.querySelector('.removePreg').onclick = () => {
     d.remove();
     renumberPregnancies();
@@ -896,8 +919,12 @@ function setConditional(id, show) {
   box.querySelectorAll('input,select,textarea').forEach(el => { el.disabled = !show; });
 }
 function toggleConditional() {
-  setConditional('marriedFields', selected('q9') === '已婚');
+  const isMarried = selected('q9') === '已婚';
+  setConditional('marriedFields', isMarried);
   setConditional('unmarriedFields', selected('q9') === '未婚');
+  const isRemarried = isMarried && selected('q_marriage_type') === '再婚';
+  setConditional('remarriageFields', isRemarried);
+  setConditional('exhusbandBirthFields', isRemarried && selected('q_exhusband_children') === '有');
   setConditional('hysteroscopyDetail', selected('q28') === '是');
   setConditional('tubalDetail', selected('q30') === '是');
   setConditional('q25Detail', selected('q25') === '是');
@@ -1254,75 +1281,6 @@ async function exportWord() {
   }
 }
 
-/* ===== 导出 PDF（html2pdf.js + 手机端 Share/Blob 兼容，失败降级 @media print） ===== */
-function fallbackPrint(html) {
-  const pr = document.getElementById('printReport');
-  pr.innerHTML = html;
-  document.body.classList.add('printing');
-  setTimeout(() => {
-    window.print();
-    setTimeout(() => {
-      document.body.classList.remove('printing');
-      pr.innerHTML = '';
-    }, 600);
-  }, 80);
-}
-window.addEventListener('afterprint', () => {
-  document.body.classList.remove('printing');
-  document.getElementById('printReport').innerHTML = '';
-});
-
-async function exportPdf() {
-  const sections = collectReport();
-  const reportHTML = buildReportHTML(sections);
-  const filename = getExportFileName('pdf');
-
-  if (typeof window.html2pdf !== 'function') {
-    showToast('正在打开打印视图，请选择“另存为 PDF”');
-    fallbackPrint(reportHTML);
-    return;
-  }
-
-  const holder = document.createElement('div');
-  holder.style.cssText = 'position:fixed;left:-9999px;top:0;width:794px;background:#fff;padding:18px;z-index:-1;';
-  holder.innerHTML = reportHTML;
-  document.body.appendChild(holder);
-
-  const btn = document.getElementById('exportPdfBtn');
-  const modalBtn = document.getElementById('modalExportPdfBtn');
-  btn.disabled = true; modalBtn.disabled = true;
-  showToast('正在生成 A4 PDF，请稍候…', 3500);
-
-  try {
-    const target = holder.querySelector('#reportContent');
-    const worker = window.html2pdf().set({
-      margin: [10, 10, 12, 10],
-      filename,
-      image: { type: 'jpeg', quality: 0.96 },
-      html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
-      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-      pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
-    }).from(target);
-
-    const pdfBlob = await worker.outputPdf('blob');
-    const res = await triggerDownloadOrShare(pdfBlob, filename);
-    if (res === 'shared') {
-      showToast('已打开分享/保存面板，请选择“存储到文件”或发送');
-    } else if (res === 'downloaded') {
-      showToast(isInApp ? '如微信内未弹出下载，请右上角“在浏览器打开”重试' : 'PDF 已生成并开始下载');
-    } else if (res === 'failed') {
-      showToast('直接下载受限，已为您切换打印另存为 PDF');
-      fallbackPrint(reportHTML);
-    }
-  } catch (err) {
-    showToast('直接下载失败，已为您切换打印另存为 PDF');
-    fallbackPrint(reportHTML);
-  } finally {
-    document.body.removeChild(holder);
-    btn.disabled = false; modalBtn.disabled = false;
-  }
-}
-
 /* ===== 报告预览弹窗 ===== */
 const previewModal = document.getElementById('previewModal');
 const reportStage = document.getElementById('reportStage');
@@ -1335,8 +1293,6 @@ previewModal.addEventListener('click', e => { if (e.target === previewModal) pre
 
 document.getElementById('exportWordBtn').onclick = exportWord;
 document.getElementById('modalExportWordBtn').onclick = exportWord;
-document.getElementById('exportPdfBtn').onclick = exportPdf;
-document.getElementById('modalExportPdfBtn').onclick = exportPdf;
 </script>
 </body>
 </html>
