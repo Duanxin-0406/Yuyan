@@ -1,0 +1,1342 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>余艳主任初诊信息完善</title>
+<!-- 引入 html2pdf.js 用于直接生成与网页一致的 A4 PDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
+<style>
+:root{
+  --blue:#2563eb;--blue-dark:#1d4ed8;--blue-soft:#eef3fc;
+  --ink:#172033;--muted:#64748b;--line:#dbe3ef;--bg:#f4f7fb;
+  --ok:#15803d;--warn:#b45309;--danger:#dc2626;--danger-bg:#fee2e2;
+  --radius:16px;--radius-sm:11px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;width:100%;overflow-x:hidden}
+body{
+  background:var(--bg);
+  font:16px/1.6 system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  color:var(--ink);
+  padding-bottom:calc(env(safe-area-inset-bottom) + 24px);
+}
+.wrap{max-width:680px;margin:0 auto;padding:0 14px 48px}
+.hero{
+  background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px 16px;margin:14px 0;box-shadow:0 2px 10px rgba(15,23,42,.03)
+}
+h1{font-size:21px;margin:0 0 6px;line-height:1.35;color:var(--ink)}
+.sub,.hint{color:var(--muted);font-size:13px}
+.hint{margin-top:6px;line-height:1.55}
+.section{
+  background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(15,23,42,.025)
+}
+.section h2{
+  font-size:17px;margin:0 0 12px;padding-bottom:8px;
+  border-bottom:1px solid var(--line);color:var(--ink);display:flex;align-items:center;gap:8px
+}
+.q{padding:12px 0;border-bottom:1px solid #edf1f6}
+.q:last-child{border-bottom:0;padding-bottom:2px}
+.q>label,.q legend{font-weight:650;display:block;margin-bottom:8px;font-size:15px;color:#1e293b}
+.required{color:var(--danger);margin-left:2px}
+input[type=text],input[type=number],input[type=date],input[type=month],input[type=tel],select,textarea{
+  width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:12px;
+  font:inherit;background:#fff;color:var(--ink);min-height:46px;font-size:16px;
+  transition:border-color .15s,box-shadow .15s;
+}
+input:focus,select:focus,textarea:focus{
+  outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.12)
+}
+textarea{min-height:92px;resize:vertical}
+select{
+  appearance:none;-webkit-appearance:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24'><path fill='%2364748b' d='M7 10l5 5 5-5z'/></svg>");
+  background-repeat:no-repeat;background-position:right 12px center;padding-right:34px
+}
+.grid{display:grid;grid-template-columns:1fr;gap:12px}
+.choices{display:flex;flex-wrap:wrap;gap:10px 18px}
+.choices label{
+  font-weight:400;display:flex;align-items:center;gap:8px;min-height:40px;
+  font-size:15px;cursor:pointer;padding:2px 4px;border-radius:8px
+}
+.choices input{width:20px;height:20px;accent-color:var(--blue);margin:0}
+
+/* ===== 按钮样式 ===== */
+button{
+  border:0;border-radius:var(--radius-sm);padding:12px 14px;font:inherit;
+  font-weight:650;cursor:pointer;background:var(--blue);color:#fff;
+  min-height:46px;font-size:15px;display:inline-flex;align-items:center;
+  justify-content:center;gap:6px;transition:transform .08s,opacity .15s,background .15s;
+  width:100%;
+}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.6;cursor:not-allowed}
+.secondary{background:#e8eef8;color:#1e293b}
+.outline{background:#fff;color:var(--blue);border:1.5px solid var(--blue)}
+.danger{background:var(--danger-bg);color:#991b1b}
+.word-btn{background:#1e40af;color:#fff}
+.pdf-btn{background:#0f766e;color:#fff}
+
+/* ===== 顶部悬浮工具栏 ===== */
+.toolbar{
+  background:rgba(255,255,255,.96);backdrop-filter:blur(8px);
+  border:1px solid var(--line);border-radius:var(--radius);
+  padding:12px;margin-bottom:14px;position:sticky;top:8px;z-index:30;
+  box-shadow:0 6px 20px rgba(15,23,42,.08)
+}
+.toolbar-row{display:grid;grid-template-columns:1fr auto;gap:10px}
+.toolbar-row .clear-btn{width:auto;padding:12px 16px;white-space:nowrap}
+.status{
+  margin-top:9px;color:var(--ok);font-size:13px;
+  display:flex;align-items:center;gap:6px;line-height:1.4
+}
+.status::before{
+  content:"";width:8px;height:8px;border-radius:50%;background:var(--ok);
+  display:inline-block;flex-shrink:0
+}
+.status.saving{color:var(--warn)}
+.status.saving::before{background:#f59e0b}
+
+/* ===== 动态卡片 / 分组高亮 ===== */
+.sub-card{
+  background:#f8fafc;border:1px solid #dbe3ef;border-radius:12px;
+  padding:12px;margin:10px 0
+}
+.sub-card-title{
+  font-size:14px;font-weight:700;color:#1e3a8a;margin:0 0 8px;
+  padding-bottom:6px;border-bottom:1px dashed #cbd5e1
+}
+.repeat{
+  border:1px solid var(--line);border-radius:12px;padding:12px;
+  margin:10px 0;background:#fbfdff
+}
+.repeat summary{cursor:pointer;font-size:15px;padding:4px 0;min-height:36px;display:flex;align-items:center}
+details.repeat summary{list-style:none}
+details.repeat summary::-webkit-details-marker{display:none}
+details.repeat summary::before{content:"▸ ";color:var(--blue);font-weight:700;margin-right:4px}
+details.repeat[open] summary::before{content:"▾ "}
+.addBtn{margin-top:6px}
+.hidden{display:none!important}
+
+/* ===== 底部导出栏 ===== */
+.export-bar h2{margin-bottom:8px}
+.export-actions{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
+.export-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.foot{
+  color:var(--muted);font-size:12px;text-align:center;
+  margin-top:18px;line-height:1.6;padding:0 8px
+}
+
+/* ===== 弹窗（通用确认 / 报告预览） ===== */
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:100;
+  display:flex;align-items:flex-end;justify-content:center;padding:0;
+  backdrop-filter:blur(2px)
+}
+.modal-panel{
+  background:#fff;width:100%;max-width:820px;max-height:92vh;
+  border-radius:20px 20px 0 0;display:flex;flex-direction:column;
+  overflow:hidden;box-shadow:0 -10px 30px rgba(15,23,42,.18)
+}
+.modal-header{
+  padding:14px 16px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff
+}
+.modal-header h3{margin:0;font-size:17px;color:var(--ink)}
+.modal-close{
+  width:auto;min-height:36px;padding:6px 12px;font-size:14px;
+  background:#f1f5f9;color:#334155;border-radius:9px
+}
+.modal-body{padding:14px;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#f8fafc;flex:1}
+.modal-footer{
+  padding:12px 14px calc(env(safe-area-inset-bottom) + 12px);
+  border-top:1px solid var(--line);background:#fff;
+  display:grid;grid-template-columns:1fr 1fr;gap:10px
+}
+.confirm-backdrop{align-items:center;padding:18px}
+.confirm-panel{
+  background:#fff;width:100%;max-width:380px;border-radius:18px;
+  padding:20px;box-shadow:0 16px 40px rgba(15,23,42,.22)
+}
+.confirm-panel h3{margin:0 0 8px;font-size:18px}
+.confirm-panel p{margin:0 0 18px;font-size:14px;color:var(--muted);line-height:1.6}
+.confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* ===== 微信/内置浏览器导出提示条 ===== */
+.tip-box{
+  margin-top:10px;padding:10px 12px;background:#fffbeb;border:1px solid #fde68a;
+  border-radius:10px;font-size:12.5px;color:#92400e;line-height:1.55
+}
+
+/* ===== 统一 Toast 提示（替代 alert） ===== */
+#toast{
+  position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 28px);
+  transform:translateX(-50%) translateY(20px);background:#172033;color:#fff;
+  padding:11px 18px;border-radius:999px;font-size:14px;z-index:200;
+  opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;
+  box-shadow:0 8px 24px rgba(15,23,42,.25);max-width:90vw;text-align:center
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ===== 统一报告排版（预览 / PDF / Word 同源） ===== */
+#reportStage{background:#fff;border:1px solid #dbe3ef;border-radius:12px;padding:16px}
+.report-doc{
+  font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  color:#172033;background:#fff;max-width:760px;margin:0 auto;padding:6px 4px;
+  line-height:1.55;font-size:14px
+}
+.report-doc h1{
+  font-size:20px;text-align:center;margin:0 0 6px;color:#0f172a;letter-spacing:.5px
+}
+.report-doc .report-date{
+  text-align:center;color:#64748b;font-size:12.5px;margin:0 0 16px;
+  padding-bottom:10px;border-bottom:2px solid #2563eb
+}
+.report-sec{margin-bottom:16px;page-break-inside:auto}
+.report-sec h3{
+  font-size:14.5px;margin:0 0 8px;padding:7px 11px;background:#eef3fc;
+  color:#1e3a8a;border-left:4px solid #2563eb;border-radius:6px;
+  page-break-after:avoid;break-after:avoid
+}
+.report-table{
+  width:100%;border-collapse:collapse;table-layout:fixed;margin-bottom:6px
+}
+.report-table tr{page-break-inside:avoid;break-inside:avoid}
+.report-table th,.report-table td{
+  padding:8px 10px;border:1px solid #e2e8f0;vertical-align:top;
+  font-size:13.5px;line-height:1.55;word-wrap:break-word;word-break:break-word
+}
+.report-table th{
+  width:38%;text-align:left;font-weight:600;color:#334155;background:#f8fafc
+}
+.report-table td{width:62%;color:#172033;background:#fff;white-space:pre-wrap}
+.report-sub{
+  margin:10px 0 6px;padding:6px 10px;background:#f4f7fb;
+  border:1px solid #dbe3ef;border-radius:6px;font-weight:700;
+  font-size:13.5px;color:#1e293b;page-break-after:avoid;break-after:avoid
+}
+.report-empty{text-align:center;color:#64748b;padding:28px 12px;font-size:14px}
+
+/* 隐藏的 PDF 渲染容器（仅打印或 html2pdf 使用） */
+#printReport{display:none}
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#fff!important;padding:0!important}
+  body.printing .wrap,
+  body.printing .modal-backdrop,
+  body.printing #toast{display:none!important}
+  body.printing #printReport{display:block!important}
+  .report-doc{max-width:none;padding:0}
+}
+
+/* 桌面端及平板适配 */
+@media(min-width:600px){
+  .wrap{max-width:900px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .modal-backdrop{align-items:center;padding:20px}
+  .modal-panel{border-radius:18px;max-height:88vh}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="hero">
+    <h1>余艳主任初诊信息完善</h1>
+    <div class="sub">手机填写版 · 实时保存 · 支持导出 Word / PDF</div>
+    <p class="hint">
+      请根据实际情况填写，带 <span class="required">*</span> 为必填项。每填一项都会自动保存到本机浏览器，不小心退出后再次打开仍会自动恢复。填写完成后可在页面底部<strong>预览导出效果</strong>，并一键导出与网页排版完全一致的 <strong>Word（.doc）</strong> 或 <strong>PDF</strong> 文件留存。
+    </p>
+  </header>
+
+  <div class="toolbar">
+    <div class="toolbar-row">
+      <button type="button" id="saveNow">立即保存</button>
+      <button type="button" class="danger clear-btn" id="openClearConfirm">清空重填</button>
+    </div>
+    <span class="status" id="status">尚未填写 · 自动保存已开启</span>
+  </div>
+
+  <form id="survey" novalidate>
+    <!-- 一、基本信息 -->
+    <section class="section">
+      <h2>一、基本信息</h2>
+      <div class="grid">
+        <div class="q"><label>1. 姓名 <span class="required">*</span></label><input name="q1" type="text" required autocomplete="name" placeholder="请输入真实姓名"></div>
+        <div class="q"><label>年龄 <span class="required">*</span></label>
+          <select name="q_age" id="qAge" required aria-label="年龄">
+            <option value="">请选择年龄</option>
+          </select>
+        </div>
+        <div class="q"><label>2. 常住地 <span class="required">*</span></label>
+          <select id="province" aria-label="省份" required><option value="">选择省/自治区/直辖市</option></select>
+          <select id="city" aria-label="城市" required disabled style="margin-top:10px"><option value="">先选择省份</option></select>
+          <select id="district" aria-label="区/县" disabled style="margin-top:10px"><option value="">再选择区/县</option></select>
+          <input name="q2" id="q2" type="hidden" required>
+          <div class="hint">仅需选择省、市、区/县，无需填写街道或详细门牌地址。</div>
+        </div>
+        <div class="q"><label>3. 身高（cm） <span class="required">*</span></label><input name="q3" type="number" min="0" step="1" inputmode="decimal" required placeholder="例如：162"></div>
+        <div class="q"><label>4. 体重（kg） <span class="required">*</span></label><input name="q4" type="number" min="0" step="1" inputmode="decimal" required placeholder="例如：55"></div>
+        <div class="q"><label>5. 血压（mmHg） <span class="required">*</span></label><input name="q5" type="text" placeholder="例如：120/80" required></div>
+        <div class="q"><label>6. 联系电话 <span class="required">*</span></label><input name="q6" type="tel" inputmode="tel" autocomplete="tel" required placeholder="请输入手机号码"></div>
+        <div class="q"><label>7. 职业 <span class="required">*</span></label><input name="q7" type="text" required placeholder="例如：教师、护士等"></div>
+        <div class="q"><label>既往看诊医院/医生</label><input name="q_prev_doctor" type="text" placeholder="例如：木棉花余艳"></div>
+        <div class="q"><label>8. 了解途径（多选）</label>
+          <div class="choices">
+            <label><input type="checkbox" name="q8" value="小红书">小红书</label>
+            <label><input type="checkbox" name="q8" value="微信公众号">微信公众号</label>
+            <label><input type="checkbox" name="q8" value="朋友推荐">朋友推荐</label>
+            <label><input type="checkbox" name="q8" value="医生推荐">医生推荐</label>
+            <label><input type="checkbox" name="q8" value="其他" data-other="q8other">其他</label>
+          </div>
+          <input name="q8other" type="text" placeholder="其他途径（选填）" style="margin-top:10px">
+        </div>
+      </div>
+    </section>
+
+    <!-- 二、婚姻及家庭信息 -->
+    <section class="section">
+      <h2>二、婚姻及家庭信息</h2>
+      <div class="grid">
+        <div class="q"><label>9. 婚姻情况 <span class="required">*</span></label>
+          <div class="choices">
+            <label><input type="radio" name="q9" value="已婚" required>已婚</label>
+            <label><input type="radio" name="q9" value="未婚">未婚</label>
+          </div>
+        </div>
+        <div id="marriedFields" class="grid">
+          <div class="q"><label>10. 结婚时间 <span class="required">*</span></label>
+            <div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">
+              <select name="q10_year" aria-label="结婚年份" required></select>
+              <select name="q10_month" aria-label="结婚月份" required></select>
+            </div>
+          </div>
+          <div class="q"><label>11. 丈夫姓名</label><input name="q11" type="text"></div>
+          <div class="q"><label>12. 丈夫年龄 <span class="required">*</span></label><input name="q12" type="number" min="0" inputmode="numeric" required></div>
+          <div class="q"><label>13. 丈夫联系电话 <span class="required">*</span></label><input name="q13" type="tel" inputmode="tel" required></div>
+        </div>
+        <div id="unmarriedFields" class="grid hidden">
+          <div class="q"><label>紧急联系人电话</label><input name="emergency_phone" type="tel" inputmode="tel"></div>
+          <div class="q"><label>与紧急联系人关系</label><input name="emergency_relation" type="text" placeholder="例如：父亲、母亲、朋友"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 三、就诊需求及月经史 -->
+    <section class="section">
+      <h2>三、就诊需求及月经史</h2>
+      <div class="q"><label>14. 看诊主要诉求 <span class="required">*</span></label>
+        <textarea name="q14" required placeholder="请用自己的话描述本次就诊最希望解决的问题，例如：备孕前评估、反复生化妊娠原因咨询、辅助生殖方案咨询等。"></textarea>
+      </div>
+      <div class="q"><label>15. 目前状态 <span class="required">*</span></label>
+        <select name="q15" required>
+          <option value="">请选择</option>
+          <option>未孕</option>
+          <option>已孕-自然妊娠</option>
+          <option>已孕-人工授精</option>
+          <option>已孕-试管</option>
+        </select>
+      </div>
+
+      <!-- 已孕-人工授精 补充信息 -->
+      <div id="q15IuiFields" class="sub-card hidden">
+        <div class="sub-card-title">当前人工授精妊娠信息</div>
+        <div class="grid">
+          <div class="q"><label>人工授精医院</label><input name="q15_iui_hospital" type="text" placeholder="请填写实施人工授精的医院名称"></div>
+          <div class="q"><label>人工授精时间</label><input name="q15_iui_date" type="date"></div>
+          <div class="q"><label>人授周期</label>
+            <select name="q15_iui_cycle">
+              <option value="">请选择</option>
+              <option>自然周期</option>
+              <option>促排卵周期</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- 已孕-试管 补充信息 -->
+      <div id="q15IvfFields" class="sub-card hidden">
+        <div class="sub-card-title">当前试管移植妊娠信息</div>
+        <div class="grid">
+          <div class="q"><label>移植时间</label><input name="q15_ivf_date" type="date"></div>
+          <div class="q"><label>移植医院</label><input name="q15_ivf_hospital" type="text" placeholder="请填写实施胚胎移植的医院名称"></div>
+          <div class="q"><label>移植周期</label>
+            <select name="q15_ivf_cycle">
+              <option value="">请选择</option>
+              <option>新鲜周期</option>
+              <option>自然周期</option>
+              <option>普通人工周期</option>
+              <option>降调-人工周期</option>
+            </select>
+          </div>
+          <div class="q"><label>移植胚胎</label><input name="q15_ivf_embryo" type="text" placeholder="例如：1枚D5囊胚4AA / 2枚D3胚胎"></div>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="q"><label>16(1). 月经期（天） <span class="required">*</span></label><input name="q16_1" type="number" min="0" inputmode="numeric" required placeholder="例如：5"></div>
+        <div class="q"><label>16(2). 月经周期（天） <span class="required">*</span></label><input name="q16_2" type="number" min="0" inputmode="numeric" required placeholder="例如：28"></div>
+        <div class="q"><label>16(3). 末次月经时间 <span class="required">*</span></label><input name="q16_3" type="date" required></div>
+        <div class="q"><label>16(4). 有无痛经 <span class="required">*</span></label><select name="q16_4" required><option value="">请选择</option><option>无</option><option>轻度</option><option>中度</option><option>重度</option></select></div>
+        <div class="q"><label>16(5). 有无血块 <span class="required">*</span></label><select name="q16_5" required><option value="">请选择</option><option>无</option><option>有</option></select></div>
+        <div class="q"><label>16(6). 月经量 <span class="required">*</span></label><select name="q16_6" required><option value="">请选择</option><option>少</option><option>正常</option><option>多</option></select></div>
+      </div>
+    </section>
+
+    <!-- 四、孕产史及辅助生殖史 -->
+    <section class="section">
+      <h2>四、孕产史及辅助生殖史</h2>
+      <div class="grid">
+        <div class="q"><label>17(1). 怀孕次数 <span class="required">*</span></label><input name="q17_1" type="number" min="0" inputmode="numeric" required></div>
+        <div class="q"><label>17(2). 顺产或剖宫产次数 <span class="required">*</span></label><input name="q17_2" id="q17_2" type="number" min="0" inputmode="numeric" required></div>
+        <div class="q"><label>17(3). 生化次数 <span class="required">*</span></label><input name="q17_3" type="number" min="0" inputmode="numeric" required></div>
+        <div class="q"><label>17(4). 胎停次数 <span class="required">*</span></label><input name="q17_4" type="number" min="0" inputmode="numeric" required></div>
+      </div>
+
+      <!-- 既往妊娠史（顺产/剖宫产次数 ≥ 1 时自动弹出） -->
+      <div id="pastBirthFields" class="sub-card hidden">
+        <div class="sub-card-title">既往妊娠史</div>
+        <div id="pastBirthList"></div>
+      </div>
+
+      <div class="q"><label>18. 怀孕方式 <span class="required">*</span></label>
+        <select name="q18" required>
+          <option value="">请选择</option>
+          <option>自怀</option>
+          <option>人工授精</option>
+          <option>试管</option>
+          <option>其他</option>
+        </select>
+      </div>
+      <div id="iuiFields" class="grid hidden">
+        <div class="q"><label>19(1). 人工授精医院</label><input name="q19_iui_hospital" type="text" placeholder="请填写实施人工授精的医院名称"></div>
+        <div class="q"><label>19(2). 人工授精周期类型</label><select name="q19_iui_cycle"><option value="">请选择</option><option>自然周期</option><option>促排卵周期</option></select></div>
+      </div>
+      <div id="ivfFields" class="grid hidden">
+        <div class="q"><label>试管医院</label><input name="q19_ivf_hospital" type="text" placeholder="请填写开展促排卵、取卵或胚胎移植的医院名称"></div>
+        <div class="q"><label>几代试管</label><select name="q19_ivf_type"><option value="">请选择</option><option>1代（IVF）</option><option>2代（ICSI）</option><option>PGT-A</option><option>PGT-M</option><option>PGT-SR</option><option>不清楚</option></select></div>
+        <div class="q"><label>现剩余胚胎数</label><input name="q19_ivf_remaining" type="text" placeholder="例如：剩余4枚囊胚，其中D5囊胚2枚、D6囊胚2枚"></div>
+        <div class="q"><label>具体情况</label>
+          <textarea name="q19_ivf_detail" placeholder="请按时间顺序填写促排、取卵、胚胎培养、冷冻及移植情况。"></textarea>
+          <div class="hint">填写示例：2026-10于木棉花医院取卵，获卵12枚，形成10枚D3胚胎，全部养囊形成6枚D5囊胚。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 五、异常妊娠史 -->
+    <section class="section">
+      <h2>五、异常妊娠史 <span class="required">*</span></h2>
+      <p class="hint">如有生化妊娠、自然流产、胚胎停育、宫外孕、引产、试管未着床等经历，请点击“添加一段异常妊娠史”，每次经历单独填写。最多可添加20条；没有相关经历可不填写。</p>
+      <details class="repeat">
+        <summary><strong>查看填写示例（点击展开）</strong></summary>
+        <div class="hint" style="padding-top:8px">（时间）2026-10；（受孕方式）试管；（试管周期）降调人工周期；（移植胚胎数）1枚囊胚；（胚胎级别）D5 4AA；（孕周）孕7周；（结局）生化/胎停；（血HCG最高）2w；（流产方式）清宫/药流；（胚染）正常/未送；（孕期用药）肝素、阿司匹林、环孢素、粒细胞；（合并症）出血、春梦、腹痛、腹紧、肛门坠胀、姨妈感、腹泻。</div>
+      </details>
+      <div id="pregnancies"></div>
+      <button type="button" class="secondary addBtn" id="addPregnancy">＋ 添加一段异常妊娠史</button>
+    </section>
+
+    <!-- 六、既往病史及检查史 -->
+    <section class="section">
+      <h2>六、既往病史及检查史</h2>
+      <div class="q"><label>25. 是否有乙肝、丙肝、结核、艾滋病、梅毒病史 <span class="required">*</span></label>
+        <div class="choices">
+          <label><input type="radio" name="q25" value="否" required>否</label>
+          <label><input type="radio" name="q25" value="是">是</label>
+        </div>
+        <div id="q25Detail" class="hidden" style="margin-top:10px"><input name="q25_detail" type="text" placeholder="请填写具体疾病名称"></div>
+      </div>
+      <div class="q"><label>26. 是否有食物或药物过敏史 <span class="required">*</span></label>
+        <div class="choices">
+          <label><input type="radio" name="q26" value="否" required>否</label>
+          <label><input type="radio" name="q26" value="是">是</label>
+        </div>
+        <div id="q26Detail" class="hidden" style="margin-top:10px"><input name="q26_detail" type="text" placeholder="请填写过敏原及具体反应"></div>
+      </div>
+      <div class="q"><label>27. 家族是否有高血压、糖尿病、心梗、脑梗病史 <span class="required">*</span></label>
+        <div class="choices">
+          <label><input type="radio" name="q27" value="否" required>否</label>
+          <label><input type="radio" name="q27" value="是">是</label>
+        </div>
+        <div id="q27Detail" class="hidden" style="margin-top:10px"><input name="q27_detail" type="text" placeholder="请填写亲属关系及疾病名称"></div>
+      </div>
+      <div class="q"><label>28. 既往是否行宫腔镜手术/检查 <span class="required">*</span></label>
+        <div class="choices">
+          <label><input type="radio" name="q28" value="否" required>否</label>
+          <label><input type="radio" name="q28" value="是">是</label>
+        </div>
+      </div>
+      <div id="hysteroscopyDetail" class="q hidden">
+        <label>29. 宫腔镜手术情况</label>
+        <textarea name="q29" placeholder="请填写检查/手术时间、医院、检查结果及病理结果等。"></textarea>
+        <div class="hint">填写示例：2026年10月于木棉花行宫腔镜检查+子宫内膜息肉切除术，术后病理示：增殖期子宫内膜，免疫组化示CD38(+)，CD138（+），术后口服多西环素14天。</div>
+      </div>
+      <div class="q"><label>30. 既往是否行输卵管造影检查 <span class="required">*</span></label>
+        <div class="choices">
+          <label><input type="radio" name="q30" value="否" required>否</label>
+          <label><input type="radio" name="q30" value="是">是</label>
+        </div>
+      </div>
+      <div id="tubalDetail" class="grid hidden">
+        <div class="q"><label>31(1). 最近一次输卵管造影时间</label><input name="q31_1" type="text" placeholder="例如：2026年9月"></div>
+        <div class="q"><label>31(2). 医院</label><input name="q31_2" type="text" placeholder="医院名称"></div>
+        <div class="q"><label>31(3). 结果</label><input name="q31_3" type="text" placeholder="例如：双侧输卵管通畅"></div>
+      </div>
+    </section>
+
+    <!-- 七、其他病史及用药 -->
+    <section class="section">
+      <h2>七、其他病史及用药</h2>
+      <div class="q"><label>32. 既往是否有手术史 <span class="required">*</span></label>
+        <div class="choices">
+          <label><input type="radio" name="q32" value="否" required>否</label>
+          <label><input type="radio" name="q32" value="是">是</label>
+        </div>
+        <div id="q32Detail" class="hidden" style="margin-top:10px">
+          <textarea name="q32_detail" placeholder="请填写手术名称、手术时间、医院及术后情况。"></textarea>
+          <div class="hint">填写示例：2026年10月于XX医院行腹腔镜下卵巢巧囊剥除术。</div>
+        </div>
+      </div>
+      <div class="q"><label>33. 目前是否有已诊断的疾病 <span class="required">*</span></label>
+        <div class="choices">
+          <label><input type="radio" name="q33" value="无" required>无</label>
+          <label><input type="radio" name="q33" value="有">有</label>
+        </div>
+        <div id="q33Detail" class="hidden" style="margin-top:10px"><textarea name="q33_detail" placeholder="请填写疾病名称、诊断时间等"></textarea></div>
+      </div>
+      <div class="q"><label>34. 目前用药</label>
+        <textarea name="q34" placeholder="填写药物名称、单次剂量及每日频次；例如：活性叶酸每次400ug，每日1次；维生素D每次2000IU，每日1次；二甲双胍每次500mg，每日2次。"></textarea>
+      </div>
+      <div class="q"><label>35. 其他问题</label><textarea name="q35"></textarea></div>
+    </section>
+  </form>
+
+  <!-- 底部导出操作栏 -->
+  <section class="section export-bar">
+    <h2>导出与保存报告</h2>
+    <p class="hint" style="margin-top:0">导出后的 Word 与 PDF 将严格采用统一的 A4 双栏表格排版，与预览效果完全一致。</p>
+    <div class="export-actions">
+      <button type="button" class="outline" id="previewReportBtn">预览导出效果</button>
+      <div class="export-grid">
+        <button type="button" class="word-btn" id="exportWordBtn">导出 Word</button>
+        <button type="button" class="pdf-btn" id="exportPdfBtn">导出 PDF</button>
+      </div>
+    </div>
+    <div id="inAppTip" class="tip-box hidden">
+      检测到您正在微信 / 内置浏览器中打开。内置浏览器可能会拦截直接下载文件，如点击导出无反应，请点击右上角 <strong>“···”</strong> 并选择 <strong>“在默认浏览器中打开”</strong>（Safari / Chrome / 手机自带浏览器），即可正常下载 Word 和 PDF。
+    </div>
+    <p class="hint">提示：部分手机浏览器下载 PDF 时若无反应，系统会自动切换为打印视图，选择“另存为 PDF”即可保存。</p>
+  </section>
+
+  <p class="foot">本版本答案仅保存在当前设备浏览器中；清除浏览器数据、更换设备或使用无痕模式可能导致数据丢失，请及时导出留存。</p>
+</main>
+
+<!-- 报告预览弹窗 -->
+<div id="previewModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+  <div class="modal-panel">
+    <div class="modal-header">
+      <h3 id="previewTitle">导出效果预览（A4 排版）</h3>
+      <button type="button" class="modal-close" id="closePreviewBtn">关闭</button>
+    </div>
+    <div class="modal-body">
+      <div id="reportStage"></div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="word-btn" id="modalExportWordBtn">导出 Word</button>
+      <button type="button" class="pdf-btn" id="modalExportPdfBtn">导出 PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- 清空重填二次确认弹窗 -->
+<div id="clearModal" class="modal-backdrop confirm-backdrop hidden" role="dialog" aria-modal="true">
+  <div class="confirm-panel">
+    <h3>确认清空重填？</h3>
+    <p>此操作将清除当前已填写的所有内容以及本机自动保存的记录，且无法恢复。建议先导出 Word 或 PDF 留存。</p>
+    <div class="confirm-actions">
+      <button type="button" class="secondary" id="cancelClearBtn">取消</button>
+      <button type="button" class="danger" id="confirmClearBtn">确认清空</button>
+    </div>
+  </div>
+</div>
+
+<!-- 打印降级容器 -->
+<div id="printReport"></div>
+
+<!-- 统一轻提示 -->
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const form = document.getElementById('survey');
+const key = 'yuyan_initial_questionnaire_v7';
+const statusEl = document.getElementById('status');
+const provinceEl = document.getElementById('province');
+const cityEl = document.getElementById('city');
+const districtEl = document.getElementById('district');
+const addressEl = document.getElementById('q2');
+
+/* ===== 初始化年龄下拉（18 到 55） ===== */
+const ageSel = document.getElementById('qAge');
+ageSel.innerHTML = '<option value="">请选择年龄</option>' + Array.from({ length: 55 - 18 + 1 }, (_, i) => 18 + i).map(a => `<option value="${a}">${a}</option>`).join('');
+
+/* ===== 检测微信/QQ等内置浏览器 ===== */
+const ua = navigator.userAgent.toLowerCase();
+const isInApp = /micromessenger|qq\/|mqqbrowser|weibo|dingtalk|alipay/.test(ua);
+if (isInApp) {
+  document.getElementById('inAppTip').classList.remove('hidden');
+}
+
+/* ===== 轻提示（替代 alert） ===== */
+let toastTimer = null;
+function showToast(msg, duration = 2600) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), duration);
+}
+
+/* ===== 完整中国省市区三级联动数据 ===== */
+const REGIONS = {
+  "北京市":{"北京市":["东城区","西城区","朝阳区","丰台区","石景山区","海淀区","门头沟区","房山区","通州区","顺义区","昌平区","大兴区","怀柔区","平谷区","密云区","延庆区"]},
+  "天津市":{"天津市":["和平区","河东区","河西区","南开区","河北区","红桥区","东丽区","西青区","津南区","北辰区","武清区","宝坻区","滨海新区","宁河区","静海区","蓟州区"]},
+  "上海市":{"上海市":["黄浦区","徐汇区","长宁区","静安区","普陀区","虹口区","杨浦区","闵行区","宝山区","嘉定区","浦东新区","金山区","松江区","青浦区","奉贤区","崇明区"]},
+  "重庆市":{"重庆市":["万州区","涪陵区","渝中区","大渡口区","江北区","沙坪坝区","九龙坡区","南岸区","北碚区","綦江区","大足区","渝北区","巴南区","黔江区","长寿区","江津区","合川区","永川区","南川区","璧山区","铜梁区","潼南区","荣昌区","开州区","梁平区","武隆区","城口县","丰都县","垫江县","忠县","云阳县","奉节县","巫山县","巫溪县","石柱土家族自治县","秀山土家族苗族自治县","酉阳土家族苗族自治县","彭水苗族土家族自治县"]},
+  "河北省":{"石家庄市":["长安区","桥西区","新华区","井陉矿区","裕华区","藁城区","鹿泉区","栾城区","井陉县","正定县","行唐县","灵寿县","高邑县","深泽县","赞皇县","无极县","平山县","元氏县","赵县","辛集市","晋州市","新乐市"],"唐山市":["路南区","路北区","古冶区","开平区","丰南区","丰润区","曹妃甸区","滦南县","乐亭县","迁西县","玉田县","遵化市","迁安市","滦州市"],"秦皇岛市":["海港区","山海关区","北戴河区","抚宁区","青龙满族自治县","昌黎县","卢龙县"],"邯郸市":["邯山区","丛台区","复兴区","峰峰矿区","肥乡区","永年区","临漳县","成安县","大名县","涉县","磁县","邱县","鸡泽县","广平县","馆陶县","魏县","曲周县","武安市"],"邢台市":["襄都区","信都区","任泽区","南和区","临城县","内丘县","柏乡县","隆尧县","宁晋县","巨鹿县","新河县","广宗县","平乡县","威县","清河县","临西县","南宫市","沙河市"],"保定市":["竞秀区","莲池区","满城区","清苑区","徐水区","涞水县","阜平县","定兴县","唐县","高阳县","容城县","涞源县","望都县","安新县","易县","曲阳县","蠡县","顺平县","博野县","雄县","涿州市","定州市","安国市","高碑店市"],"张家口市":["桥东区","桥西区","宣化区","下花园区","万全区","崇礼区","张北县","康保县","沽源县","尚义县","蔚县","阳原县","怀安县","怀来县","涿鹿县","赤城县"],"承德市":["双桥区","双滦区","鹰手营子矿区","承德县","兴隆县","滦平县","隆化县","丰宁满族自治县","宽城满族自治县","围场满族蒙古族自治县","平泉市"],"沧州市":["新华区","运河区","沧县","青县","东光县","海兴县","盐山县","肃宁县","南皮县","吴桥县","献县","孟村回族自治县","泊头市","任丘市","黄骅市","河间市"],"廊坊市":["安次区","广阳区","固安县","永清县","香河县","大城县","文安县","大厂回族自治县","霸州市","三河市"],"衡水市":["桃城区","冀州区","枣强县","武邑县","武强县","饶阳县","安平县","故城县","景县","阜城县","深州市"]},
+  "山西省":{"太原市":["小店区","迎泽区","杏花岭区","尖草坪区","万柏林区","晋源区","清徐县","阳曲县","娄烦县","古交市"],"大同市":["新荣区","平城区","云冈区","云州区","阳高县","天镇县","广灵县","灵丘县","浑源县","左云县"],"阳泉市":["城区","矿区","郊区","平定县","盂县"],"长治市":["潞州区","上党区","屯留区","潞城区","襄垣县","平顺县","黎城县","壶关县","长子县","武乡县","沁县","沁源县"],"晋城市":["城区","沁水县","阳城县","陵川县","泽州县","高平市"],"朔州市":["朔城区","平鲁区","山阴县","应县","右玉县","怀仁市"],"晋中市":["榆次区","太谷区","榆社县","左权县","和顺县","昔阳县","寿阳县","祁县","平遥县","灵石县","介休市"],"运城市":["盐湖区","临猗县","万荣县","闻喜县","稷山县","新绛县","绛县","垣曲县","夏县","平陆县","芮城县","永济市","河津市"],"忻州市":["忻府区","定襄县","五台县","代县","繁峙县","宁武县","静乐县","神池县","五寨县","岢岚县","河曲县","保德县","偏关县","原平市"],"临汾市":["尧都区","曲沃县","翼城县","襄汾县","洪洞县","古县","安泽县","浮山县","吉县","乡宁县","大宁县","隰县","永和县","蒲县","汾西县","侯马市","霍州市"],"吕梁市":["离石区","文水县","交城县","兴县","临县","柳林县","石楼县","岚县","方山县","中阳县","交口县","孝义市","汾阳市"]},
+  "内蒙古自治区":{"呼和浩特市":["新城区","回民区","玉泉区","赛罕区","土默特左旗","托克托县","和林格尔县","清水河县","武川县"],"包头市":["东河区","昆都仑区","青山区","石拐区","白云鄂博矿区","九原区","土默特右旗","固阳县","达尔罕茂明安联合旗"],"乌海市":["海勃湾区","海南区","乌达区"],"赤峰市":["红山区","元宝山区","松山区","阿鲁科尔沁旗","巴林左旗","巴林右旗","林西县","克什克腾旗","翁牛特旗","喀喇沁旗","宁城县","敖汉旗"],"通辽市":["科尔沁区","科尔沁左翼中旗","科尔沁左翼后旗","开鲁县","库伦旗","奈曼旗","扎鲁特旗","霍林郭勒市"],"鄂尔多斯市":["东胜区","康巴什区","达拉特旗","准格尔旗","鄂托克前旗","鄂托克旗","杭锦旗","乌审旗","伊金霍洛旗"],"呼伦贝尔市":["海拉尔区","扎赉诺尔区","阿荣旗","莫力达瓦达斡尔族自治旗","鄂伦春自治旗","鄂温克族自治旗","陈巴尔虎旗","新巴尔虎左旗","新巴尔虎右旗","满洲里市","牙克石市","扎兰屯市","额尔古纳市","根河市"],"巴彦淖尔市":["临河区","五原县","磴口县","乌拉特前旗","乌拉特中旗","乌拉特后旗","杭锦后旗"],"乌兰察布市":["集宁区","卓资县","化德县","商都县","兴和县","凉城县","察哈尔右翼前旗","察哈尔右翼中旗","察哈尔右翼后旗","四子王旗","丰镇市"],"兴安盟":["乌兰浩特市","阿尔山市","科尔沁右翼前旗","科尔沁右翼中旗","扎赉特旗","突泉县"],"锡林郭勒盟":["二连浩特市","锡林浩特市","阿巴嘎旗","苏尼特左旗","苏尼特右旗","东乌珠穆沁旗","西乌珠穆沁旗","太仆寺旗","镶黄旗","正镶白旗","正蓝旗","多伦县"],"阿拉善盟":["阿拉善左旗","阿拉善右旗","额济纳旗"]},
+  "辽宁省":{"沈阳市":["和平区","沈河区","大东区","皇姑区","铁西区","苏家屯区","浑南区","沈北新区","于洪区","辽中区","康平县","法库县","新民市"],"大连市":["中山区","西岗区","沙河口区","甘井子区","旅顺口区","金州区","普兰店区","长海县","瓦房店市","庄河市"],"鞍山市":["铁东区","铁西区","立山区","千山区","台安县","岫岩满族自治县","海城市"],"抚顺市":["新抚区","东洲区","望花区","顺城区","抚顺县","新宾满族自治县","清原满族自治县"],"本溪市":["平山区","溪湖区","明山区","南芬区","本溪满族自治县","桓仁满族自治县"],"丹东市":["元宝区","振兴区","振安区","宽甸满族自治县","东港市","凤城市"],"锦州市":["古塔区","凌河区","太和区","黑山县","义县","凌海市","北镇市"],"营口市":["站前区","西市区","鲅鱼圈区","老边区","盖州市","大石桥市"],"阜新市":["海州区","新邱区","太平区","清河门区","细河区","阜新蒙古族自治县","彰武县"],"辽阳市":["白塔区","文圣区","宏伟区","弓长岭区","太子河区","辽阳县","灯塔市"],"盘锦市":["双台子区","兴隆台区","大洼区","盘山县"],"铁岭市":["银州区","清河区","铁岭县","西丰县","昌图县","调兵山市","开原市"],"朝阳市":["双塔区","龙城区","朝阳县","建平县","喀喇沁左翼蒙古族自治县","北票市","凌源市"],"葫芦岛市":["连山区","龙港区","南票区","绥中县","建昌县","兴城市"]},
+  "吉林省":{"长春市":["南关区","宽城区","朝阳区","二道区","绿园区","双阳区","九台区","农安县","榆树市","德惠市","公主岭市"],"吉林市":["昌邑区","龙潭区","船营区","丰满区","永吉县","蛟河市","桦甸市","舒兰市","磐石市"],"四平市":["铁西区","铁东区","梨树县","伊通满族自治县","双辽市"],"辽源市":["龙山区","西安区","东丰县","东辽县"],"通化市":["东昌区","二道江区","通化县","辉南县","柳河县","梅河口市","集安市"],"白山市":["浑江区","江源区","抚松县","靖宇县","长白朝鲜族自治县","临江市"],"松原市":["宁江区","前郭尔罗斯蒙古族自治县","长岭县","乾安县","扶余市"],"白城市":["洮北区","镇赉县","通榆县","洮南市","大安市"],"延边朝鲜族自治州":["延吉市","图们市","敦化市","珲春市","龙井市","和龙市","汪清县","安图县"]},
+  "黑龙江省":{"哈尔滨市":["道里区","南岗区","道外区","平房区","松北区","香坊区","呼兰区","阿城区","双城区","依兰县","方正县","宾县","巴彦县","木兰县","通河县","延寿县","尚志市","五常市"],"齐齐哈尔市":["龙沙区","建华区","铁锋区","昂昂溪区","富拉尔基区","碾子山区","梅里斯达斡尔族区","龙江县","依安县","泰来县","甘南县","富裕县","克山县","克东县","拜泉县","讷河市"],"鸡西市":["鸡冠区","恒山区","滴道区","梨树区","城子河区","麻山区","鸡东县","虎林市","密山市"],"鹤岗市":["向阳区","工农区","南山区","兴安区","东山区","兴山区","萝北县","绥滨县"],"双鸭山市":["尖山区","岭东区","四方台区","宝山区","集贤县","友谊县","宝清县","饶河县"],"大庆市":["萨尔图区","龙凤区","让胡路区","红岗区","大同区","肇州县","肇源县","林甸县","杜尔伯特蒙古族自治县"],"伊春市":["伊美区","乌翠区","友好区","嘉荫县","汤旺县","丰林县","大箐山县","南岔县","金林区","铁力市"],"佳木斯市":["向阳区","前进区","东风区","郊区","桦南县","桦川县","汤原县","同江市","富锦市","抚远市"],"七台河市":["新兴区","桃山区","茄子河区","勃利县"],"牡丹江市":["东安区","阳明区","爱民区","西安区","林口县","绥芬河市","海林市","宁安市","穆棱市","东宁市"],"黑河市":["爱辉区","逊克县","孙吴县","北安市","五大连池市","嫩江市"],"绥化市":["北林区","望奎县","兰西县","青冈县","庆安县","明水县","绥棱县","安达市","肇东市","海伦市"],"大兴安岭地区":["漠河市","呼玛县","塔河县","加格达奇区","松岭区","新林区","呼中区"]},
+  "江苏省":{"南京市":["玄武区","秦淮区","建邺区","鼓楼区","浦口区","栖霞区","雨花台区","江宁区","六合区","溧水区","高淳区"],"无锡市":["锡山区","惠山区","滨湖区","梁溪区","新吴区","江阴市","宜兴市"],"徐州市":["鼓楼区","云龙区","贾汪区","泉山区","铜山区","丰县","沛县","睢宁县","新沂市","邳州市"],"常州市":["天宁区","钟楼区","新北区","武进区","金坛区","溧阳市"],"苏州市":["虎丘区","吴中区","相城区","姑苏区","吴江区","苏州工业园区","常熟市","张家港市","昆山市","太仓市"],"南通市":["通州区","崇川区","海门区","如东县","启东市","如皋市","海安市"],"连云港市":["连云区","海州区","赣榆区","东海县","灌云县","灌南县"],"淮安市":["淮安区","淮阴区","清江浦区","洪泽区","涟水县","盱眙县","金湖县"],"盐城市":["亭湖区","盐都区","大丰区","响水县","滨海县","阜宁县","射阳县","建湖县","东台市"],"扬州市":["广陵区","邗江区","江都区","宝应县","仪征市","高邮市"],"镇江市":["京口区","润州区","丹徒区","丹阳市","扬中市","句容市"],"泰州市":["海陵区","高港区","姜堰区","兴化市","靖江市","泰兴市"],"宿迁市":["宿城区","宿豫区","沭阳县","泗阳县","泗洪县"]},
+  "浙江省":{"杭州市":["上城区","拱墅区","西湖区","滨江区","萧山区","余杭区","富阳区","临安区","临平区","钱塘区","桐庐县","淳安县","建德市"],"宁波市":["海曙区","江北区","北仑区","镇海区","鄞州区","奉化区","象山县","宁海县","余姚市","慈溪市"],"温州市":["鹿城区","龙湾区","瓯海区","洞头区","永嘉县","平阳县","苍南县","文成县","泰顺县","瑞安市","乐清市","龙港市"],"嘉兴市":["南湖区","秀洲区","嘉善县","海盐县","海宁市","平湖市","桐乡市"],"湖州市":["吴兴区","南浔区","德清县","长兴县","安吉县"],"绍兴市":["越城区","柯桥区","上虞区","新昌县","诸暨市","嵊州市"],"金华市":["婺城区","金东区","武义县","浦江县","磐安县","兰溪市","义乌市","东阳市","永康市"],"衢州市":["柯城区","衢江区","常山县","开化县","龙游县","江山市"],"舟山市":["定海区","普陀区","岱山县","嵊泗县"],"台州市":["椒江区","黄岩区","路桥区","三门县","天台县","仙居县","温岭市","临海市","玉环市"],"丽水市":["莲都区","青田县","缙云县","遂昌县","松阳县","云和县","庆元县","景宁畲族自治县","龙泉市"]},
+  "安徽省":{"合肥市":["瑶海区","庐阳区","蜀山区","包河区","长丰县","肥东县","肥西县","庐江县","巢湖市"],"芜湖市":["镜湖区","鸠江区","弋江区","湾沚区","繁昌区","南陵县","无为市"],"蚌埠市":["龙子湖区","蚌山区","禹会区","淮上区","怀远县","五河县","固镇县"],"淮南市":["大通区","田家庵区","谢家集区","八公山区","潘集区","凤台县","寿县"],"马鞍山市":["花山区","雨山区","博望区","当涂县","含山县","和县"],"淮北市":["杜集区","相山区","烈山区","濉溪县"],"铜陵市":["铜官区","义安区","郊区","枞阳县"],"安庆市":["迎江区","大观区","宜秀区","怀宁县","太湖县","宿松县","望江县","岳西县","桐城市","潜山市"],"黄山市":["屯溪区","黄山区","徽州区","歙县","休宁县","黟县","祁门县"],"滁州市":["琅琊区","南谯区","来安县","全椒县","定远县","凤阳县","天长市","明光市"],"阜阳市":["颍州区","颍东区","颍泉区","临泉县","太和县","阜南县","颍上县","界首市"],"宿州市":["埇桥区","砀山县","萧县","灵璧县","泗县"],"六安市":["金安区","裕安区","叶集区","霍邱县","舒城县","金寨县","霍山县"],"亳州市":["谯城区","涡阳县","蒙城县","利辛县"],"池州市":["贵池区","东至县","石台县","青阳县"],"宣城市":["宣州区","郎溪县","泾县","绩溪县","旌德县","宁国市","广德市"]},
+  "福建省":{"福州市":["鼓楼区","台江区","仓山区","马尾区","晋安区","长乐区","闽侯县","连江县","罗源县","闽清县","永泰县","平潭县","福清市"],"厦门市":["思明区","海沧区","湖里区","集美区","同安区","翔安区"],"莆田市":["城厢区","涵江区","荔城区","秀屿区","仙游县"],"三明市":["三元区","沙县区","明溪县","清流县","宁化县","大田县","尤溪县","将乐县","泰宁县","建宁县","永安市"],"泉州市":["鲤城区","丰泽区","洛江区","泉港区","惠安县","安溪县","永春县","德化县","金门县","石狮市","晋江市","南安市"],"漳州市":["芗城区","龙文区","龙海区","长泰区","云霄县","漳浦县","诏安县","东山县","南靖县","平和县","华安县"],"南平市":["延平区","建阳区","顺昌县","浦城县","光泽县","松溪县","政和县","邵武市","武夷山市","建瓯市"],"龙岩市":["新罗区","永定区","长汀县","上杭县","武平县","连城县","漳平市"],"宁德市":["蕉城区","霞浦县","古田县","屏南县","寿宁县","周宁县","柘荣县","福安市","福鼎市"]},
+  "江西省":{"南昌市":["东湖区","西湖区","青云谱区","青山湖区","新建区","红谷滩区","南昌县","安义县","进贤县"],"景德镇市":["昌江区","珠山区","浮梁县","乐平市"],"萍乡市":["安源区","湘东区","莲花县","上栗县","芦溪县"],"九江市":["濂溪区","浔阳区","柴桑区","武宁县","修水县","永修县","德安县","都昌县","湖口县","彭泽县","瑞昌市","共青城市","庐山市"],"新余市":["渝水区","分宜县"],"鹰潭市":["月湖区","余江区","贵溪市"],"赣州市":["章贡区","南康区","赣县区","信丰县","大余县","上犹县","崇义县","安远县","定南县","全南县","宁都县","于都县","兴国县","会昌县","寻乌县","石城县","瑞金市","龙南市"],"吉安市":["吉州区","青原区","吉安县","吉水县","峡江县","新干县","永丰县","泰和县","遂川县","万安县","安福县","永新县","井冈山市"],"宜春市":["袁州区","奉新县","万载县","上高县","宜丰县","靖安县","铜鼓县","丰城市","樟树市","高安市"],"抚州市":["临川区","东乡区","南城县","黎川县","南丰县","崇仁县","乐安县","宜黄县","金溪县","资溪县","广昌县"],"上饶市":["信州区","广丰区","广信区","玉山县","铅山县","横峰县","弋阳县","余干县","鄱阳县","万年县","婺源县","德兴市"]},
+  "山东省":{"济南市":["历下区","市中区","槐荫区","天桥区","历城区","长清区","章丘区","济阳区","莱芜区","钢城区","平阴县","商河县"],"青岛市":["市南区","市北区","黄岛区","崂山区","李沧区","城阳区","即墨区","胶州市","平度市","莱西市"],"淄博市":["淄川区","张店区","博山区","临淄区","周村区","桓台县","高青县","沂源县"],"枣庄市":["市中区","薛城区","峄城区","台儿庄区","山亭区","滕州市"],"东营市":["东营区","河口区","垦利区","利津县","广饶县"],"烟台市":["芝罘区","福山区","牟平区","莱山区","蓬莱区","龙口市","莱阳市","莱州市","招远市","栖霞市","海阳市"],"潍坊市":["潍城区","寒亭区","坊子区","奎文区","临朐县","昌乐县","青州市","诸城市","寿光市","安丘市","高密市","昌邑市"],"济宁市":["任城区","兖州区","微山县","鱼台县","金乡县","嘉祥县","汶上县","泗水县","梁山县","曲阜市","邹城市"],"泰安市":["泰山区","岱岳区","宁阳县","东平县","新泰市","肥城市"],"威海市":["环翠区","文登区","荣成市","乳山市"],"日照市":["东港区","岚山区","五莲县","莒县"],"临沂市":["兰山区","罗庄区","河东区","沂南县","郯城县","沂水县","兰陵县","费县","平邑县","莒南县","蒙阴县","临沭县"],"德州市":["德城区","陵城区","宁津县","庆云县","临邑县","齐河县","平原县","夏津县","武城县","乐陵市","禹城市"],"聊城市":["东昌府区","茌平区","阳谷县","莘县","东阿县","冠县","高唐县","临清市"],"滨州市":["滨城区","沾化区","惠民县","阳信县","无棣县","博兴县","邹平市"],"菏泽市":["牡丹区","定陶区","曹县","单县","成武县","巨野县","郓城县","鄄城县","东明县"]},
+  "河南省":{"郑州市":["中原区","二七区","管城回族区","金水区","上街区","惠济区","中牟县","巩义市","荥阳市","新密市","新郑市","登封市"],"开封市":["龙亭区","顺河回族区","鼓楼区","禹王台区","祥符区","杞县","通许县","尉氏县","兰考县"],"洛阳市":["老城区","西工区","瀍河回族区","涧西区","偃师区","孟津区","洛龙区","新安县","栾川县","嵩县","汝阳县","宜阳县","洛宁县","伊川县"],"平顶山市":["新华区","卫东区","石龙区","湛河区","宝丰县","叶县","鲁山县","郏县","舞钢市","汝州市"],"安阳市":["文峰区","北关区","殷都区","龙安区","安阳县","汤阴县","滑县","内黄县","林州市"],"鹤壁市":["鹤山区","山城区","淇滨区","浚县","淇县"],"新乡市":["红旗区","卫滨区","凤泉区","牧野区","新乡县","获嘉县","原阳县","延津县","封丘县","卫辉市","辉县市","长垣市"],"焦作市":["解放区","中站区","马村区","山阳区","修武县","博爱县","武陟县","温县","沁阳市","孟州市"],"濮阳市":["华龙区","清丰县","南乐县","范县","台前县","濮阳县"],"许昌市":["魏都区","建安区","鄢陵县","襄城县","禹州市","长葛市"],"漯河市":["源汇区","郾城区","召陵区","舞阳县","临颍县"],"三门峡市":["湖滨区","陕州区","渑池县","卢氏县","义马市","灵宝市"],"南阳市":["宛城区","卧龙区","南召县","方城县","西峡县","镇平县","内乡县","淅川县","社旗县","唐河县","新野县","桐柏县","邓州市"],"商丘市":["梁园区","睢阳区","民权县","睢县","宁陵县","柘城县","虞城县","夏邑县","永城市"],"信阳市":["浉河区","平桥区","罗山县","光山县","新县","商城县","固始县","潢川县","淮滨县","息县"],"周口市":["川汇区","淮阳区","扶沟县","西华县","商水县","沈丘县","郸城县","太康县","鹿邑县","项城市"],"驻马店市":["驿城区","西平县","上蔡县","平舆县","正阳县","确山县","泌阳县","汝南县","遂平县","新蔡县"],"省直辖县级行政区划":["济源市"]},
+  "湖北省":{"武汉市":["江岸区","江汉区","硚口区","汉阳区","武昌区","青山区","洪山区","东西湖区","汉南区","蔡甸区","江夏区","黄陂区","新洲区"],"黄石市":["黄石港区","西塞山区","下陆区","铁山区","阳新县","大冶市"],"十堰市":["茅箭区","张湾区","郧阳区","郧西县","竹山县","竹溪县","房县","丹江口市"],"宜昌市":["西陵区","伍家岗区","点军区","猇亭区","夷陵区","远安县","兴山县","秭归县","长阳土家族自治县","五峰土家族自治县","宜都市","当阳市","枝江市"],"襄阳市":["襄城区","樊城区","襄州区","南漳县","谷城县","保康县","老河口市","枣阳市","宜城市"],"鄂州市":["梁子湖区","华容区","鄂城区"],"荆门市":["东宝区","掇刀区","沙洋县","钟祥市","京山市"],"孝感市":["孝南区","孝昌县","大悟县","云梦县","应城市","安陆市","汉川市"],"荆州市":["沙市区","荆州区","公安县","江陵县","石首市","洪湖市","松滋市","监利市"],"黄冈市":["黄州区","团风县","红安县","罗田县","英山县","浠水县","蕲春县","黄梅县","麻城市","武穴市"],"咸宁市":["咸安区","嘉鱼县","通城县","崇阳县","通山县","赤壁市"],"随州市":["曾都区","随县","广水市"],"恩施土家族苗族自治州":["恩施市","利川市","建始县","巴东县","宣恩县","咸丰县","来凤县","鹤峰县"],"省直辖县级行政区划":["仙桃市","潜江市","天门市","神农架林区"]},
+  "湖南省":{"长沙市":["芙蓉区","天心区","岳麓区","开福区","雨花区","望城区","长沙县","浏阳市","宁乡市"],"株洲市":["荷塘区","芦淞区","石峰区","天元区","渌口区","攸县","茶陵县","炎陵县","醴陵市"],"湘潭市":["雨湖区","岳塘区","湘潭县","湘乡市","韶山市"],"衡阳市":["珠晖区","雁峰区","石鼓区","蒸湘区","南岳区","衡阳县","衡南县","衡山县","衡东县","祁东县","耒阳市","常宁市"],"邵阳市":["双清区","大祥区","北塔区","新邵县","邵阳县","隆回县","洞口县","绥宁县","新宁县","城步苗族自治县","武冈市","邵东市"],"岳阳市":["岳阳楼区","云溪区","君山区","岳阳县","华容县","湘阴县","平江县","汨罗市","临湘市"],"常德市":["武陵区","鼎城区","安乡县","汉寿县","澧县","临澧县","桃源县","石门县","津市市"],"张家界市":["永定区","武陵源区","慈利县","桑植县"],"益阳市":["资阳区","赫山区","南县","桃江县","安化县","沅江市"],"郴州市":["北湖区","苏仙区","桂阳县","宜章县","永兴县","嘉禾县","临武县","汝城县","桂东县","安仁县","资兴市"],"永州市":["零陵区","冷水滩区","东安县","双牌县","道县","江永县","宁远县","蓝山县","新田县","江华瑶族自治县","祁阳市"],"怀化市":["鹤城区","中方县","沅陵县","辰溪县","溆浦县","会同县","麻阳苗族自治县","新晃侗族自治县","芷江侗族自治县","靖州苗族侗族自治县","通道侗族自治县","洪江市"],"娄底市":["娄星区","双峰县","新化县","冷水江市","涟源市"],"湘西土家族苗族自治州":["吉首市","泸溪县","凤凰县","花垣县","保靖县","古丈县","永顺县","龙山县"]},
+  "广东省":{"广州市":["荔湾区","越秀区","海珠区","天河区","白云区","黄埔区","番禺区","花都区","南沙区","从化区","增城区"],"韶关市":["武江区","浈江区","曲江区","始兴县","仁化县","翁源县","乳源瑶族自治县","新丰县","乐昌市","南雄市"],"深圳市":["罗湖区","福田区","南山区","宝安区","龙岗区","盐田区","龙华区","坪山区","光明区"],"珠海市":["香洲区","斗门区","金湾区"],"汕头市":["龙湖区","金平区","濠江区","潮阳区","潮南区","澄海区","南澳县"],"佛山市":["禅城区","南海区","顺德区","三水区","高明区"],"江门市":["蓬江区","江海区","新会区","台山市","开平市","鹤山市","恩平市"],"湛江市":["赤坎区","霞山区","坡头区","麻章区","遂溪县","徐闻县","廉江市","雷州市","吴川市"],"茂名市":["茂南区","电白区","高州市","化州市","信宜市"],"肇庆市":["端州区","鼎湖区","高要区","广宁县","怀集县","封开县","德庆县","四会市"],"惠州市":["惠城区","惠阳区","博罗县","惠东县","龙门县"],"梅州市":["梅江区","梅县区","大埔县","丰顺县","五华县","平远县","蕉岭县","兴宁市"],"汕尾市":["城区","海丰县","陆河县","陆丰市"],"河源市":["源城区","紫金县","龙川县","连平县","和平县","东源县"],"阳江市":["江城区","阳东区","阳西县","阳春市"],"清远市":["清城区","清新区","佛冈县","阳山县","连山壮族瑶族自治县","连南瑶族自治县","英德市","连州市"],"东莞市":["东城街道","南城街道","万江街道","莞城街道","松山湖","虎门镇","长安镇","厚街镇","常平镇","塘厦镇","寮步镇","大朗镇","黄江镇","清溪镇","凤岗镇","大岭山镇","沙田镇","石碣镇","石龙镇","茶山镇","石排镇","企石镇","横沥镇","桥头镇","谢岗镇","东坑镇","樟木头镇","道滘镇","洪梅镇","麻涌镇","望牛墩镇","中堂镇","高埗镇"],"中山市":["石岐街道","东区街道","中山港街道","西区街道","南区街道","五桂山街道","民众街道","南朗街道","小榄镇","黄圃镇","东凤镇","古镇镇","沙溪镇","坦洲镇","港口镇","三角镇","横栏镇","南头镇","阜沙镇","三乡镇","板芙镇","大涌镇","神湾镇"],"潮州市":["湘桥区","潮安区","饶平县"],"揭阳市":["榕城区","揭东区","揭西县","惠来县","普宁市"],"云浮市":["云城区","云安区","新兴县","郁南县","罗定市"]},
+  "广西壮族自治区":{"南宁市":["兴宁区","青秀区","江南区","西乡塘区","良庆区","邕宁区","武鸣区","隆安县","马山县","上林县","宾阳县","横州市"],"柳州市":["城中区","鱼峰区","柳南区","柳北区","柳江区","柳城县","鹿寨县","融安县","融水苗族自治县","三江侗族自治县"],"桂林市":["秀峰区","叠彩区","象山区","七星区","雁山区","临桂区","阳朔县","灵川县","全州县","兴安县","永福县","灌阳县","龙胜各族自治县","资源县","平乐县","恭城瑶族自治县","荔浦市"],"梧州市":["万秀区","长洲区","龙圩区","苍梧县","藤县","蒙山县","岑溪市"],"北海市":["海城区","银海区","铁山港区","合浦县"],"防城港市":["港口区","防城区","上思县","东兴市"],"钦州市":["钦南区","钦北区","灵山县","浦北县"],"贵港市":["港北区","港南区","覃塘区","平南县","桂平市"],"玉林市":["玉州区","福绵区","容县","陆川县","博白县","兴业县","北流市"],"百色市":["右江区","田阳区","田东县","德保县","那坡县","凌云县","乐业县","田林县","西林县","隆林各族自治县","靖西市","平果市"],"贺州市":["八步区","平桂区","昭平县","钟山县","富川瑶族自治县"],"河池市":["金城江区","宜州区","南丹县","天峨县","凤山县","东兰县","罗城仫佬族自治县","环江毛南族自治县","巴马瑶族自治县","都安瑶族自治县","大化瑶族自治县"],"来宾市":["兴宾区","忻城县","象州县","武宣县","金秀瑶族自治县","合山市"],"崇左市":["江州区","扶绥县","宁明县","龙州县","大新县","天等县","凭祥市"]},
+  "海南省":{"海口市":["秀英区","龙华区","琼山区","美兰区"],"三亚市":["海棠区","吉阳区","天涯区","崖州区"],"三沙市":["西沙群岛","南沙群岛","中沙群岛的岛礁及其海域"],"儋州市":["那大镇","和庆镇","南丰镇","大成镇","雅星镇","兰洋镇","光村镇","木棠镇","海头镇","白马井镇","洋浦经济开发区"],"省直辖县级行政区划":["五指山市","琼海市","文昌市","万宁市","东方市","定安县","屯昌县","澄迈县","临高县","白沙黎族自治县","昌江黎族自治县","乐东黎族自治县","陵水黎族自治县","保亭黎族苗族自治县","琼中黎族苗族自治县"]},
+  "四川省":{"成都市":["锦江区","青羊区","金牛区","武侯区","成华区","龙泉驿区","青白江区","新都区","温江区","双流区","郫都区","新津区","金堂县","大邑县","蒲江县","都江堰市","彭州市","邛崃市","崇州市","简阳市"],"自贡市":["自流井区","贡井区","大安区","沿滩区","荣县","富顺县"],"攀枝花市":["东区","西区","仁和区","米易县","盐边县"],"泸州市":["江阳区","纳溪区","龙马潭区","泸县","合江县","叙永县","古蔺县"],"德阳市":["旌阳区","罗江区","中江县","广汉市","什邡市","绵竹市"],"绵阳市":["涪城区","游仙区","安州区","三台县","盐亭县","梓潼县","北川羌族自治县","平武县","江油市"],"广元市":["利州区","昭化区","朝天区","旺苍县","青川县","剑阁县","苍溪县"],"遂宁市":["船山区","安居区","蓬溪县","大英县","射洪市"],"内江市":["市中区","东兴区","威远县","资中县","隆昌市"],"乐山市":["市中区","沙湾区","五通桥区","金口河区","犍为县","井研县","夹江县","沐川县","峨边彝族自治县","马边彝族自治县","峨眉山市"],"南充市":["顺庆区","高坪区","嘉陵区","南部县","营山县","蓬安县","仪陇县","西充县","阆中市"],"眉山市":["东坡区","彭山区","仁寿县","洪雅县","丹棱县","青神县"],"宜宾市":["翠屏区","南溪区","叙州区","江安县","长宁县","高县","珙县","筠连县","兴文县","屏山县"],"广安市":["广安区","前锋区","岳池县","武胜县","邻水县","华蓥市"],"达州市":["通川区","达川区","宣汉县","开江县","大竹县","渠县","万源市"],"雅安市":["雨城区","名山区","荥经县","汉源县","石棉县","天全县","芦山县","宝兴县"],"巴中市":["巴州区","恩阳区","通江县","南江县","平昌县"],"资阳市":["雁江区","安岳县","乐至县"],"阿坝藏族羌族自治州":["马尔康市","汶川县","理县","茂县","松潘县","九寨沟县","金川县","小金县","黑水县","壤塘县","阿坝县","若尔盖县","红原县"],"甘孜藏族自治州":["康定市","泸定县","丹巴县","九龙县","雅江县","道孚县","炉霍县","甘孜县","新龙县","德格县","白玉县","石渠县","色达县","理塘县","巴塘县","乡城县","稻城县","得荣县"],"凉山彝族自治州":["西昌市","会理市","木里藏族自治县","盐源县","德昌县","会东县","宁南县","普格县","布拖县","金阳县","昭觉县","喜德县","冕宁县","越西县","甘洛县","美姑县","雷波县"]},
+  "贵州省":{"贵阳市":["南明区","云岩区","花溪区","乌当区","白云区","观山湖区","开阳县","息烽县","修文县","清镇市"],"六盘水市":["钟山区","六枝特区","水城区","盘州市"],"遵义市":["红花岗区","汇川区","播州区","桐梓县","绥阳县","正安县","道真仡佬族苗族自治县","务川仡佬族苗族自治县","凤冈县","湄潭县","余庆县","习水县","赤水市","仁怀市"],"安顺市":["西秀区","平坝区","普定县","镇宁布依族苗族自治县","关岭布依族苗族自治县","紫云苗族布依族自治县"],"毕节市":["七星关区","大方县","金沙县","织金县","纳雍县","威宁彝族回族苗族自治县","赫章县","黔西市"],"铜仁市":["碧江区","万山区","江口县","玉屏侗族自治县","石阡县","思南县","印江土家族苗族自治县","德江县","沿河土家族自治县","松桃苗族自治县"],"黔西南布依族苗族自治州":["兴义市","兴仁市","普安县","晴隆县","贞丰县","望谟县","册亨县","安龙县"],"黔东南苗族侗族自治州":["凯里市","黄平县","施秉县","三穗县","镇远县","岑巩县","天柱县","锦屏县","剑河县","台江县","黎平县","榕江县","从江县","雷山县","麻江县","丹寨县"],"黔南布依族苗族自治州":["都匀市","福泉市","荔波县","贵定县","瓮安县","独山县","平塘县","罗甸县","长顺县","龙里县","惠水县","三都水族自治县"]},
+  "云南省":{"昆明市":["五华区","盘龙区","官渡区","西山区","东川区","呈贡区","晋宁区","富民县","宜良县","石林彝族自治县","嵩明县","禄劝彝族苗族自治县","寻甸回族彝族自治县","安宁市"],"曲靖市":["麒麟区","沾益区","马龙区","陆良县","师宗县","罗平县","富源县","会泽县","宣威市"],"玉溪市":["红塔区","江川区","通海县","华宁县","易门县","峨山彝族自治县","新平彝族傣族自治县","元江哈尼族彝族傣族自治县","澄江市"],"保山市":["隆阳区","施甸县","龙陵县","昌宁县","腾冲市"],"昭通市":["昭阳区","鲁甸县","巧家县","盐津县","大关县","永善县","绥江县","镇雄县","彝良县","威信县","水富市"],"丽江市":["古城区","玉龙纳西族自治县","永胜县","华坪县","宁蒗彝族自治县"],"普洱市":["思茅区","宁洱哈尼族彝族自治县","墨江哈尼族自治县","景东彝族自治县","景谷傣族彝族自治县","镇沅彝族哈尼族拉祜族自治县","江城哈尼族彝族自治县","孟连傣族拉祜族佤族自治县","澜沧拉祜族自治县","西盟佤族自治县"],"临沧市":["临翔区","凤庆县","云县","永德县","镇康县","双江拉祜族佤族布朗族傣族自治县","耿马傣族佤族自治县","沧源佤族自治县"],"楚雄彝族自治州":["楚雄市","禄丰市","双柏县","牟定县","南华县","姚安县","大姚县","永仁县","元谋县","武定县"],"红河哈尼族彝族自治州":["个旧市","开远市","蒙自市","弥勒市","屏边苗族自治县","建水县","石屏县","泸西县","元阳县","红河县","金平苗族瑶族傣族自治县","绿春县","河口瑶族自治县"],"文山壮族苗族自治州":["文山市","砚山县","西畴县","麻栗坡县","马关县","丘北县","广南县","富宁县"],"西双版纳傣族自治州":["景洪市","勐海县","勐腊县"],"大理白族自治州":["大理市","漾濞彝族自治县","祥云县","宾川县","弥渡县","南涧彝族自治县","巍山彝族回族自治县","永平县","云龙县","洱源县","剑川县","鹤庆县"],"德宏傣族景颇族自治州":["瑞丽市","芒市","梁河县","盈江县","陇川县"],"怒江傈僳族自治州":["泸水市","福贡县","贡山独龙族怒族自治县","兰坪白族普米族自治县"],"迪庆藏族自治州":["香格里拉市","德钦县","维西傈僳族自治县"]},
+  "西藏自治区":{"拉萨市":["城关区","堆龙德庆区","达孜区","林周县","当雄县","尼木县","曲水县","墨竹工卡县"],"日喀则市":["桑珠孜区","南木林县","江孜县","定日县","萨迦县","拉孜县","昂仁县","谢通门县","白朗县","仁布县","康马县","定结县","仲巴县","亚东县","吉隆县","聂拉木县","萨嘎县","岗巴县"],"昌都市":["卡若区","江达县","贡觉县","类乌齐县","丁青县","察雅县","八宿县","左贡县","芒康县","洛隆县","边坝县"],"林芝市":["巴宜区","工布江达县","墨脱县","波密县","察隅县","朗县","米林市"],"山南市":["乃东区","扎囊县","贡嘎县","桑日县","琼结县","曲松县","措美县","洛扎县","加查县","隆子县","浪卡子县","错那市"],"那曲市":["色尼区","嘉黎县","比如县","聂荣县","安多县","申扎县","索县","班戈县","巴青县","尼玛县","双湖县"],"阿里地区":["普兰县","札达县","噶尔县","日土县","革吉县","改则县","措勤县"]},
+  "陕西省":{"西安市":["新城区","碑林区","莲湖区","灞桥区","未央区","雁塔区","阎良区","临潼区","长安区","高陵区","鄠邑区","蓝田县","周至县"],"铜川市":["王益区","印台区","耀州区","宜君县"],"宝鸡市":["渭滨区","金台区","陈仓区","凤翔区","岐山县","扶风县","眉县","陇县","千阳县","麟游县","凤县","太白县"],"咸阳市":["秦都区","杨陵区","渭城区","三原县","泾阳县","乾县","礼泉县","永寿县","长武县","旬邑县","淳化县","武功县","兴平市","彬州市"],"渭南市":["临渭区","华州区","潼关县","大荔县","合阳县","澄城县","蒲城县","白水县","富平县","韩城市","华阴市"],"延安市":["宝塔区","安塞区","延长县","延川县","志丹县","吴起县","甘泉县","富县","洛川县","宜川县","黄龙县","黄陵县","子长市"],"汉中市":["汉台区","南郑区","城固县","洋县","西乡县","勉县","宁强县","略阳县","镇巴县","留坝县","佛坪县"],"榆林市":["榆阳区","横山区","府谷县","靖边县","定边县","绥德县","米脂县","佳县","吴堡县","清涧县","子洲县","神木市"],"安康市":["汉滨区","汉阴县","石泉县","宁陕县","紫阳县","岚皋县","平利县","镇坪县","白河县","旬阳市"],"商洛市":["商州区","洛南县","丹凤县","商南县","山阳县","镇安县","柞水县"]},
+  "甘肃省":{"兰州市":["城关区","七里河区","西固区","安宁区","红古区","永登县","皋兰县","榆中县","兰州新区"],"嘉峪关市":["雄关街道","钢城街道","新城镇","峪泉镇","文殊镇"],"金昌市":["金川区","永昌县"],"白银市":["白银区","平川区","靖远县","会宁县","景泰县"],"天水市":["秦州区","麦积区","清水县","秦安县","甘谷县","武山县","张家川回族自治县"],"武威市":["凉州区","民勤县","古浪县","天祝藏族自治县"],"张掖市":["甘州区","肃南裕固族自治县","民乐县","临泽县","高台县","山丹县"],"平凉市":["崆峒区","泾川县","灵台县","崇信县","庄浪县","静宁县","华亭市"],"酒泉市":["肃州区","金塔县","瓜州县","肃北蒙古族自治县","阿克塞哈萨克族自治县","玉门市","敦煌市"],"庆阳市":["西峰区","庆城县","环县","华池县","合水县","正宁县","宁县","镇原县"],"定西市":["安定区","通渭县","陇西县","渭源县","临洮县","漳县","岷县"],"陇南市":["武都区","成县","文县","宕昌县","康县","西和县","礼县","徽县","两当县"],"临夏回族自治州":["临夏市","临夏县","康乐县","永靖县","广河县","和政县","东乡族自治县","积石山保安族东乡族撒拉族自治县"],"甘南藏族自治州":["合作市","临潭县","卓尼县","舟曲县","迭部县","玛曲县","碌曲县","夏河县"]},
+  "青海省":{"西宁市":["城东区","城中区","城西区","城北区","湟中区","大通回族土族自治县","湟源县"],"海东市":["乐都区","平安区","民和回族土族自治县","互助土族自治县","化隆回族自治县","循化撒拉族自治县"],"海北藏族自治州":["门源回族自治县","祁连县","海晏县","刚察县"],"黄南藏族自治州":["同仁市","尖扎县","泽库县","河南蒙古族自治县"],"海南藏族自治州":["共和县","同德县","贵德县","兴海县","贵南县"],"果洛藏族自治州":["玛沁县","班玛县","甘德县","达日县","久治县","玛多县"],"玉树藏族自治州":["玉树市","杂多县","称多县","治多县","囊谦县","曲麻莱县"],"海西蒙古族藏族自治州":["格尔木市","德令哈市","茫崖市","乌兰县","都兰县","天峻县","大柴旦行政委员会"]},
+  "宁夏回族自治区":{"银川市":["兴庆区","西夏区","金凤区","永宁县","贺兰县","灵武市"],"石嘴山市":["大武口区","惠农区","平罗县"],"吴忠市":["利通区","红寺堡区","盐池县","同心县","青铜峡市"],"固原市":["原州区","西吉县","隆德县","泾源县","彭阳县"],"中卫市":["沙坡头区","中宁县","海原县"]},
+  "新疆维吾尔自治区":{"乌鲁木齐市":["天山区","沙依巴克区","新市区","水磨沟区","头屯河区","达坂城区","米东区","乌鲁木齐县"],"克拉玛依市":["独山子区","克拉玛依区","白碱滩区","乌尔禾区"],"吐鲁番市":["高昌区","鄯善县","托克逊县"],"哈密市":["伊州区","巴里坤哈萨克自治县","伊吾县"],"昌吉回族自治州":["昌吉市","阜康市","呼图壁县","玛纳斯县","奇台县","吉木萨尔县","木垒哈萨克自治县"],"博尔塔拉蒙古自治州":["博乐市","阿拉山口市","精河县","温泉县"],"巴音郭楞蒙古自治州":["库尔勒市","轮台县","尉犁县","若羌县","且末县","焉耆回族自治县","和静县","和硕县","博湖县"],"阿克苏地区":["阿克苏市","库车市","温宿县","沙雅县","新和县","拜城县","乌什县","阿瓦提县","柯坪县"],"克孜勒苏柯尔克孜自治州":["阿图什市","阿克陶县","阿合奇县","乌恰县"],"喀什地区":["喀什市","疏附县","疏勒县","英吉沙县","泽普县","莎车县","叶城县","麦盖提县","岳普湖县","伽师县","巴楚县","塔什库尔干塔吉克自治县"],"和田地区":["和田市","和田县","墨玉县","皮山县","洛浦县","策勒县","于田县","民丰县"],"伊犁哈萨克自治州":["伊宁市","奎屯市","霍尔果斯市","伊宁县","察布查尔锡伯自治县","霍城县","巩留县","新源县","昭苏县","特克斯县","尼勒克县"],"塔城地区":["塔城市","乌苏市","沙湾市","额敏县","托里县","裕民县","和布克赛尔蒙古自治县"],"阿勒泰地区":["阿勒泰市","布尔津县","富蕴县","福海县","哈巴河县","青河县","吉木乃县"],"自治区直辖县级行政区划":["石河子市","阿拉尔市","图木舒克市","五家渠市","北屯市","铁门关市","双河市","可克达拉市","昆玉市","胡杨河市","新星市","白杨市"]},
+  "台湾省":{"台北市":["中正区","大同区","中山区","松山区","大安区","万华区","信义区","士林区","北投区","内湖区","南港区","文山区"]},
+  "香港特别行政区":{"香港特别行政区":["中西区","湾仔区","东区","南区","油尖旺区","深水埗区","九龙城区","黄大仙区","观塘区","荃湾区","屯门区","元朗区","北区","大埔区","西贡区","沙田区","葵青区","离岛区"]},
+  "澳门特别行政区":{"澳门特别行政区":["花地玛堂区","圣安多尼堂区","大堂区","望德堂区","风顺堂区","嘉模堂区","路凼填海区","圣方济各堂区"]}
+};
+
+function fillSelect(el, items, placeholder) {
+  el.innerHTML = `<option value="">${placeholder}</option>` + (items || []).map(x => `<option>${x}</option>`).join('');
+}
+fillSelect(provinceEl, Object.keys(REGIONS), "选择省/自治区/直辖市");
+
+const yearSel = document.querySelector('[name="q10_year"]');
+const monthSel = document.querySelector('[name="q10_month"]');
+const thisYear = new Date().getFullYear();
+yearSel.innerHTML = '<option value="">年份</option>' + Array.from({ length: thisYear - 1995 + 1 }, (_, i) => thisYear - i).map(y => `<option>${y}</option>`).join('');
+monthSel.innerHTML = '<option value="">月份</option>' + Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0')).map(m => `<option>${m}</option>`).join('');
+
+function updateAddress() {
+  addressEl.value = [provinceEl.value, cityEl.value, districtEl.value].filter(Boolean).join('-');
+}
+provinceEl.addEventListener('change', () => {
+  const cities = Object.keys(REGIONS[provinceEl.value] || {});
+  fillSelect(cityEl, cities, "选择城市/地区");
+  cityEl.disabled = !cities.length;
+  fillSelect(districtEl, [], "选择区/县");
+  districtEl.disabled = true;
+  updateAddress();
+});
+cityEl.addEventListener('change', () => {
+  const ds = (REGIONS[provinceEl.value] || {})[cityEl.value] || [];
+  fillSelect(districtEl, ds, "选择区/县");
+  districtEl.disabled = !ds.length;
+  updateAddress();
+});
+districtEl.addEventListener('change', updateAddress);
+
+/* ===== 动态：既往妊娠史（当顺产或剖宫产次数 >= 1 时自动弹出） ===== */
+const pastBirthFields = document.getElementById('pastBirthFields');
+const pastBirthList = document.getElementById('pastBirthList');
+const birthCountInput = document.getElementById('q17_2');
+
+function syncPastBirths(savedValues = null) {
+  const raw = parseInt(birthCountInput.value, 10);
+  const count = (!isNaN(raw) && raw >= 1) ? Math.min(raw, 10) : 0;
+
+  if (count === 0) {
+    pastBirthFields.classList.add('hidden');
+    pastBirthList.querySelectorAll('input,select,textarea').forEach(el => { el.disabled = true; });
+    return;
+  }
+
+  pastBirthFields.classList.remove('hidden');
+
+  // 保留当前已有输入值
+  const currentValues = savedValues ? { ...savedValues } : {};
+  if (!savedValues) {
+    pastBirthList.querySelectorAll('[name]').forEach(el => {
+      if (el.type === 'radio' || el.type === 'checkbox') {
+        if (el.checked) currentValues[el.name] = el.value;
+      } else {
+        currentValues[el.name] = el.value;
+      }
+    });
+  }
+
+  const existingCards = pastBirthList.querySelectorAll('.past-birth-card').length;
+  if (existingCards < count) {
+    for (let i = existingCards + 1; i <= count; i++) {
+      const card = document.createElement('div');
+      card.className = 'repeat past-birth-card';
+      card.dataset.index = i;
+      card.innerHTML = `
+        <div style="font-weight:700;font-size:14.5px;color:#1e293b;margin-bottom:6px">第 ${i} 次分娩记录</div>
+        <div class="grid">
+          <div class="q"><label>生产时间（年份）</label><input name="birth${i}_time" type="number" min="1970" max="2030" step="1" inputmode="numeric" placeholder="例如：2023"></div>
+          <div class="q"><label>生产方式</label>
+            <select name="birth${i}_mode">
+              <option value="">请选择</option>
+              <option>顺产</option>
+              <option>剖宫产</option>
+            </select>
+          </div>
+          <div class="q"><label>是否足月</label>
+            <select name="birth${i}_fullterm">
+              <option value="">请选择</option>
+              <option>是</option>
+              <option>否</option>
+            </select>
+          </div>
+          <div class="q"><label>性别</label>
+            <select name="birth${i}_gender">
+              <option value="">请选择</option>
+              <option>男</option>
+              <option>女</option>
+            </select>
+          </div>
+          <div class="q"><label>妊娠期特殊情况</label>
+            <select name="birth${i}_special" class="birthSpecial">
+              <option value="">请选择</option>
+              <option>无</option>
+              <option>有</option>
+            </select>
+          </div>
+          <div class="q birthSpecialDetail hidden"><label>妊娠期特殊情况说明</label>
+            <input name="birth${i}_special_detail" type="text" placeholder="如妊娠期糖尿病、妊娠期高血压、胎儿生长受限等" disabled>
+          </div>
+        </div>
+      `;
+      pastBirthList.appendChild(card);
+
+      const specialSel = card.querySelector('.birthSpecial');
+      const detailBox = card.querySelector('.birthSpecialDetail');
+      const detailInput = detailBox.querySelector('input');
+      const toggleSpecial = () => {
+        const hasSpecial = specialSel.value === '有';
+        detailBox.classList.toggle('hidden', !hasSpecial);
+        detailInput.disabled = !hasSpecial;
+      };
+      specialSel.addEventListener('change', () => { toggleSpecial(); save(); });
+      card.querySelectorAll('input,select').forEach(el => {
+        el.addEventListener('input', scheduleSave);
+        el.addEventListener('change', save);
+      });
+    }
+  } else if (existingCards > count) {
+    while (pastBirthList.querySelectorAll('.past-birth-card').length > count) {
+      pastBirthList.lastElementChild.remove();
+    }
+  }
+
+  // 恢复值并同步显隐与 disabled 状态
+  pastBirthList.querySelectorAll('.past-birth-card').forEach(card => {
+    card.querySelectorAll('input,select').forEach(el => {
+      el.disabled = false;
+      if (currentValues[el.name] !== undefined) el.value = currentValues[el.name];
+    });
+    const specialSel = card.querySelector('.birthSpecial');
+    const detailBox = card.querySelector('.birthSpecialDetail');
+    const hasSpecial = specialSel.value === '有';
+    detailBox.classList.toggle('hidden', !hasSpecial);
+    detailBox.querySelector('input').disabled = !hasSpecial;
+  });
+}
+
+birthCountInput.addEventListener('input', () => { syncPastBirths(); scheduleSave(); });
+birthCountInput.addEventListener('change', () => { syncPastBirths(); save(); });
+
+/* ===== 动态：异常妊娠史（最多 20 条） ===== */
+const preg = document.getElementById('pregnancies');
+let pregCount = 0;
+
+function addPregnancy(values = {}, openCard = true) {
+  if (pregCount >= 20) {
+    showToast('单份问卷最多添加 20 次异常妊娠记录');
+    return;
+  }
+  const i = ++pregCount;
+  const d = document.createElement('details');
+  d.className = 'repeat';
+  d.open = openCard;
+  d.dataset.index = i;
+  d.innerHTML = `
+    <summary><strong>异常妊娠史 ${i}</strong> <span class="hint" style="margin:0 0 0 6px">（点击展开/折叠）</span></summary>
+    <div class="grid" style="padding-top:10px">
+      <div class="q"><label>时间</label><input name="preg${i}_time" type="text" placeholder="例如：2026-10"></div>
+      <div class="q"><label>受孕方式</label>
+        <select name="preg${i}_conception" class="pregConception">
+          <option value="">请选择</option>
+          <option>自怀</option>
+          <option>人工授精-自然周期</option>
+          <option>人工授精-促排卵周期</option>
+          <option>试管</option>
+        </select>
+      </div>
+      <div class="q pregIvfFields hidden"><label>试管周期</label>
+        <select name="preg${i}_ivf_cycle" disabled>
+          <option value="">请选择</option>
+          <option>新鲜周期</option>
+          <option>自然周期</option>
+          <option>普通人工周期</option>
+          <option>降调人工周期</option>
+        </select>
+      </div>
+      <div class="q pregIvfFields hidden"><label>移植胚胎数</label>
+        <select name="preg${i}_embryo_count" disabled>
+          <option value="">请选择</option>
+          <option>1枚D3胚胎</option>
+          <option>2枚D3胚胎</option>
+          <option>1枚囊胚</option>
+          <option>2枚囊胚</option>
+          <option>序贯移植1枚胚胎+1枚囊胚</option>
+          <option>其他</option>
+        </select>
+      </div>
+      <div class="q pregIvfFields hidden"><label>胚胎级别</label><input name="preg${i}_embryo_grade" type="text" placeholder="例如：D3胚胎8细胞、II级；D5囊胚4AA" disabled></div>
+      <div class="q"><label>孕周</label><input name="preg${i}_week" type="text" placeholder="例如：孕7周"></div>
+      <div class="q"><label>结局</label>
+        <select name="preg${i}_outcome">
+          <option value="">请选择</option>
+          <option>生化妊娠</option>
+          <option>自然流产</option>
+          <option>胚胎停育</option>
+          <option>引产</option>
+          <option>宫外孕</option>
+          <option>试管未着床</option>
+          <option>其他</option>
+        </select>
+      </div>
+      <div class="q"><label>血HCG最高</label><input name="preg${i}_hcg" type="text" placeholder="例如：2w；不清楚可填不详"></div>
+      <div class="q"><label>流产方式</label><input name="preg${i}_miscarriage" type="text" placeholder="例如：清宫/药流/自然流产"></div>
+      <div class="q"><label>胚染</label><input name="preg${i}_pgt" type="text" placeholder="例如：正常/未送/异常/不详"></div>
+      <div class="q"><label>孕期用药</label><input name="preg${i}_medication" type="text" placeholder="例如：肝素、阿司匹林；无则填无"></div>
+      <div class="q"><label>合并症</label><input name="preg${i}_complication" type="text" placeholder="例如：出血、腹痛；无则填无"></div>
+    </div>
+    <button type="button" class="danger removePreg" style="margin-top:8px">删除这段记录</button>
+  `;
+  preg.appendChild(d);
+  d.querySelectorAll('[name]').forEach(el => {
+    if (values[el.name] !== undefined) el.value = values[el.name];
+  });
+  const toggleIvf = () => {
+    const isIvf = d.querySelector('.pregConception').value === '试管';
+    d.querySelectorAll('.pregIvfFields').forEach(box => {
+      box.classList.toggle('hidden', !isIvf);
+      box.querySelectorAll('input,select').forEach(el => { el.disabled = !isIvf; });
+    });
+  };
+  d.querySelector('.pregConception').addEventListener('change', () => { toggleIvf(); save(); });
+  toggleIvf();
+  d.querySelector('.removePreg').onclick = () => {
+    d.remove();
+    renumberPregnancies();
+    save();
+    showToast('已删除该段异常妊娠史');
+  };
+  d.querySelectorAll('input,select').forEach(el => {
+    el.addEventListener('input', scheduleSave);
+    el.addEventListener('change', save);
+  });
+}
+
+function renumberPregnancies() {
+  [...preg.children].forEach((d, idx) => {
+    const newIdx = idx + 1;
+    d.dataset.index = newIdx;
+    d.querySelector('summary strong').textContent = '异常妊娠史 ' + newIdx;
+    d.querySelectorAll('[name]').forEach(el => {
+      el.name = el.name.replace(/^preg\d+_/, `preg${newIdx}_`);
+    });
+  });
+  pregCount = preg.children.length;
+}
+document.getElementById('addPregnancy').onclick = () => {
+  addPregnancy({}, true);
+  save();
+};
+
+/* ===== 条件显隐 ===== */
+function selected(name) {
+  return form.querySelector(`input[name="${name}"]:checked`)?.value || '';
+}
+function setConditional(id, show) {
+  const box = document.getElementById(id);
+  if (!box) return;
+  box.classList.toggle('hidden', !show);
+  box.querySelectorAll('input,select,textarea').forEach(el => { el.disabled = !show; });
+}
+function toggleConditional() {
+  setConditional('marriedFields', selected('q9') === '已婚');
+  setConditional('unmarriedFields', selected('q9') === '未婚');
+  setConditional('hysteroscopyDetail', selected('q28') === '是');
+  setConditional('tubalDetail', selected('q30') === '是');
+  setConditional('q25Detail', selected('q25') === '是');
+  setConditional('q26Detail', selected('q26') === '是');
+  setConditional('q27Detail', selected('q27') === '是');
+  setConditional('q32Detail', selected('q32') === '是');
+  setConditional('q33Detail', selected('q33') === '有');
+
+  // 第三部分：仅根据“15. 目前状态”控制对应补充信息
+  const status = form.querySelector('[name="q15"]')?.value || '';
+  setConditional('q15IuiFields', status === '已孕-人工授精');
+  setConditional('q15IvfFields', status === '已孕-试管');
+
+  // 第四部分：仅根据“18. 怀孕方式”控制人授/试管信息；选“自怀”或其它时自动折叠隐藏
+  const way = form.querySelector('[name="q18"]')?.value || '';
+  setConditional('iuiFields', way === '人工授精');
+  setConditional('ivfFields', way === '试管');
+}
+
+/* ===== 实时保存 / 恢复 ===== */
+function snapshot() {
+  const o = {};
+  new FormData(form).forEach((v, k) => {
+    if (o[k] !== undefined) o[k] = [].concat(o[k], v);
+    else o[k] = v;
+  });
+  form.querySelectorAll('input[type=checkbox]').forEach(x => {
+    if (!o[x.name]) o[x.name] = [];
+  });
+  return o;
+}
+function probeStore() {
+  const r = { ls: false, ss: false };
+  try { localStorage.setItem('__probe__', '1'); r.ls = localStorage.getItem('__probe__') === '1'; localStorage.removeItem('__probe__'); } catch (e) {}
+  try { sessionStorage.setItem('__probe__', '1'); r.ss = sessionStorage.getItem('__probe__') === '1'; sessionStorage.removeItem('__probe__'); } catch (e) {}
+  return r;
+}
+const mem = probeStore();
+function readStore() {
+  try { const v = localStorage.getItem(key); if (v) return { where: 'ls', data: JSON.parse(v) }; } catch (e) {}
+  try { const v = sessionStorage.getItem(key); if (v) return { where: 'ss', data: JSON.parse(v) }; } catch (e) {}
+  return null;
+}
+function writeStore(o) {
+  const s = JSON.stringify(o);
+  let where = 'none';
+  if (mem.ls) { try { localStorage.setItem(key, s); where = 'ls'; } catch (e) {} }
+  if (where !== 'ls' && mem.ss) { try { sessionStorage.setItem(key, s); where = 'ss'; } catch (e) {} }
+  return where;
+}
+let saveTimer = null;
+function statusOk(text) { statusEl.classList.remove('saving'); statusEl.textContent = text; }
+function statusWarn(text) { statusEl.classList.add('saving'); statusEl.textContent = text; }
+
+function save() {
+  let where = 'none';
+  try { where = writeStore(snapshot()); } catch (e) { where = 'none'; }
+  const t = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  if (where === 'ls') statusOk('已自动保存到本机 · ' + t);
+  else if (where === 'ss') statusWarn('仅临时保存（关闭后可能丢失），请尽快导出');
+  else statusWarn('当前浏览器不支持本地保存，请及时导出留存');
+}
+function scheduleSave() {
+  statusEl.classList.add('saving');
+  statusEl.textContent = '保存中…';
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(save, 150);
+}
+function restore(o) {
+  preg.innerHTML = '';
+  pregCount = 0;
+  pastBirthList.innerHTML = '';
+  if (o.q10 && !o.q10_year) {
+    const m = String(o.q10).match(/(\d{4})-(\d{1,2})/);
+    if (m) { o.q10_year = m[1]; o.q10_month = m[2].padStart(2, '0'); }
+  }
+  const pregGroups = {};
+  Object.keys(o).forEach(k => {
+    const m = k.match(/^preg(\d+)_(.+)$/);
+    if (m) (pregGroups[m[1]] = pregGroups[m[1]] || {})[k] = o[k];
+  });
+  Object.keys(pregGroups).sort((a, b) => a - b).forEach(i => addPregnancy(pregGroups[i], false));
+
+  if (o.q2) {
+    const a = String(o.q2).split('-');
+    provinceEl.value = a[0] || '';
+    provinceEl.dispatchEvent(new Event('change'));
+    cityEl.value = a[1] || '';
+    cityEl.dispatchEvent(new Event('change'));
+    districtEl.value = a[2] || '';
+    updateAddress();
+  }
+  for (const el of form.elements) {
+    if (!el.name || !(el.name in o)) continue;
+    const v = o[el.name];
+    if (el.type === 'checkbox') el.checked = Array.isArray(v) ? v.includes(el.value) : v === el.value;
+    else if (el.type === 'radio') el.checked = v === el.value;
+    else el.value = Array.isArray(v) ? v[0] : v;
+  }
+  syncPastBirths(o);
+  toggleConditional();
+}
+function restoreCurrent() {
+  const r = readStore();
+  if (!r) { toggleConditional(); return; }
+  restore(r.data);
+  statusOk(r.where === 'ls' ? '已恢复上次填写的内容 · 自动保存已开启' : '已恢复本次临时填写的内容');
+}
+
+form.addEventListener('input', scheduleSave);
+form.addEventListener('change', () => { toggleConditional(); save(); });
+window.addEventListener('pagehide', save);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') save(); });
+window.addEventListener('beforeunload', save);
+window.addEventListener('pageshow', e => { if (e.persisted) restoreCurrent(); });
+document.getElementById('saveNow').onclick = () => { save(); showToast('已保存到本机'); };
+restoreCurrent();
+
+/* ===== 清空重填二次确认 ===== */
+const clearModal = document.getElementById('clearModal');
+document.getElementById('openClearConfirm').onclick = () => clearModal.classList.remove('hidden');
+document.getElementById('cancelClearBtn').onclick = () => clearModal.classList.add('hidden');
+clearModal.addEventListener('click', e => { if (e.target === clearModal) clearModal.classList.add('hidden'); });
+document.getElementById('confirmClearBtn').onclick = () => {
+  form.reset();
+  preg.innerHTML = '';
+  pregCount = 0;
+  pastBirthList.innerHTML = '';
+  syncPastBirths();
+  fillSelect(cityEl, [], '先选择省份');
+  cityEl.disabled = true;
+  fillSelect(districtEl, [], '再选择区/县');
+  districtEl.disabled = true;
+  addressEl.value = '';
+  toggleConditional();
+  try { localStorage.removeItem(key); } catch (e) {}
+  try { sessionStorage.removeItem(key); } catch (e) {}
+  statusOk('已清空 · 自动保存已开启');
+  clearModal.classList.add('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  showToast('已清空所有内容');
+};
+
+/* ===== 统一报告渲染引擎 ===== */
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
+function cleanLabel(t) {
+  return String(t ?? '').replace(/[*＊]/g, '').replace(/\s+/g, ' ').trim();
+}
+function readQValue(q) {
+  if (q.querySelector('#province')) {
+    const h = q.querySelector('input[name=q2]');
+    return h ? h.value.trim() : '';
+  }
+  const parts = [];
+  q.querySelectorAll('input,select,textarea').forEach(el => {
+    if (el.disabled) return;
+    if (el.type === 'hidden') { if (el.value && el.value.trim()) parts.push(el.value.trim()); return; }
+    if (el.type === 'checkbox' || el.type === 'radio') { if (el.checked) parts.push(el.value); }
+    else if (el.tagName === 'SELECT') { if (el.value) parts.push(el.value); }
+    else if (!['button', 'submit', 'reset'].includes(el.type)) { if (el.value && el.value.trim()) parts.push(el.value.trim()); }
+  });
+  return parts.join('、');
+}
+function collectReport() {
+  const sections = [];
+  form.querySelectorAll('.section').forEach(sec => {
+    const title = cleanLabel(sec.querySelector('h2')?.innerText);
+    const items = [];
+    sec.querySelectorAll('.q').forEach(q => {
+      if (q.closest('#pregnancies') || q.closest('#pastBirthList') || q.closest('.hidden')) return;
+      const label = cleanLabel(q.querySelector('label')?.innerText);
+      if (!label) return;
+      let value = readQValue(q);
+      if (q.querySelector('[name=q10_year]')) {
+        const y = q.querySelector('[name=q10_year]').value;
+        const m = q.querySelector('[name=q10_month]').value;
+        value = (y || m) ? `${y || ''}年${m ? m + '月' : ''}` : '';
+      }
+      if (value) items.push({ label, value });
+    });
+    if (items.length) sections.push({ title, items });
+  });
+
+  // 既往妊娠史（如有）
+  if (!pastBirthFields.classList.contains('hidden')) {
+    const birthGroups = [];
+    [...pastBirthList.querySelectorAll('.past-birth-card')].forEach((card, idx) => {
+      const sub = [];
+      card.querySelectorAll('.q').forEach(q => {
+        if (q.classList.contains('hidden')) return;
+        const label = cleanLabel(q.querySelector('label')?.innerText);
+        const value = readQValue(q);
+        if (label && value) sub.push({ label, value });
+      });
+      if (sub.length) birthGroups.push({ title: '第 ' + (idx + 1) + ' 次分娩记录', sub });
+    });
+    if (birthGroups.length) {
+      sections.push({ title: '四（附）、既往妊娠史', groups: birthGroups });
+    }
+  }
+
+  const cards = [...preg.querySelectorAll('details.repeat')];
+  const groups = [];
+  cards.forEach((card, idx) => {
+    const sub = [];
+    card.querySelectorAll('.q').forEach(q => {
+      if (q.classList.contains('hidden')) return;
+      const label = cleanLabel(q.querySelector('label')?.innerText);
+      const value = readQValue(q);
+      if (label && value) sub.push({ label, value });
+    });
+    if (sub.length) groups.push({ title: '异常妊娠史 ' + (idx + 1), sub });
+  });
+  if (groups.length) sections.push({ title: '五、异常妊娠史', groups });
+  return sections;
+}
+
+function getExportFileName(ext) {
+  const name = (form.querySelector('[name=q1]')?.value || '未命名').trim().replace(/[\\/:*?"<>|\s]/g, '');
+  const d = new Date();
+  const dateStr = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+  return `余艳主任初诊信息_${name}_${dateStr}.${ext}`;
+}
+
+function buildReportHTML(sections) {
+  const name = form.querySelector('[name=q1]')?.value?.trim() || '未命名';
+  const dateStr = new Date().toLocaleDateString('zh-CN');
+  let body = '';
+  sections.forEach(s => {
+    if (s.groups) {
+      let g = '';
+      s.groups.forEach(gr => {
+        const rows = gr.sub.map(it =>
+          `<tr><th>${esc(it.label)}</th><td>${esc(it.value)}</td></tr>`
+        ).join('');
+        g += `<div class="report-sub">${esc(gr.title)}</div><table class="report-table"><tbody>${rows}</tbody></table>`;
+      });
+      body += `<div class="report-sec"><h3>${esc(s.title)}</h3>${g}</div>`;
+    } else {
+      const rows = s.items.map(it =>
+        `<tr><th>${esc(it.label)}</th><td>${esc(it.value)}</td></tr>`
+      ).join('');
+      if (rows) body += `<div class="report-sec"><h3>${esc(s.title)}</h3><table class="report-table"><tbody>${rows}</tbody></table></div>`;
+    }
+  });
+  return `
+    <div id="reportContent" class="report-doc">
+      <h1>余艳主任初诊信息完善</h1>
+      <div class="report-date">填写日期：${dateStr}　　姓名：${esc(name)}</div>
+      ${body || '<div class="report-empty">尚未填写内容</div>'}
+    </div>
+  `;
+}
+
+/* ===== 生成与网页格式完全一致的 Word (.doc) 内联 HTML ===== */
+function buildWordDocumentHTML(sections) {
+  const name = form.querySelector('[name=q1]')?.value?.trim() || '未命名';
+  const dateStr = new Date().toLocaleDateString('zh-CN');
+  let body = '';
+
+  const renderTable = (items) => {
+    const rows = items.map(it => `
+      <tr>
+        <td width="38%" style="width:38%;padding:7pt 9pt;border:1px solid #cbd5e1;background:#f8fafc;font-weight:bold;color:#334155;font-size:10.5pt;line-height:1.5;vertical-align:top;">${esc(it.label)}</td>
+        <td width="62%" style="width:62%;padding:7pt 9pt;border:1px solid #cbd5e1;background:#ffffff;color:#172033;font-size:10.5pt;line-height:1.5;vertical-align:top;">${esc(it.value).replace(/\n/g, '<br>')}</td>
+      </tr>
+    `).join('');
+    return `<table width="100%" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;table-layout:fixed;margin-bottom:8pt;">${rows}</table>`;
+  };
+
+  sections.forEach(s => {
+    body += `<div style="margin-top:12pt;margin-bottom:6pt;padding:6pt 10pt;background:#eef3fc;border-left:4pt solid #2563eb;color:#1e3a8a;font-size:11.5pt;font-weight:bold;">${esc(s.title)}</div>`;
+    if (s.groups) {
+      s.groups.forEach(gr => {
+        body += `<div style="margin:6pt 0 4pt;padding:5pt 9pt;background:#f4f7fb;border:1px solid #dbe3ef;font-weight:bold;font-size:10.5pt;color:#1e293b;">${esc(gr.title)}</div>`;
+        body += renderTable(gr.sub);
+      });
+    } else {
+      body += renderTable(s.items);
+    }
+  });
+
+  if (!body) body = `<p style="text-align:center;color:#64748b;font-size:10.5pt;padding:20pt 0;">尚未填写内容</p>`;
+
+  return `
+    <html xmlns:o="urn:schemas-microsoft-com:office:office"
+          xmlns:w="urn:schemas-microsoft-com:office:word"
+          xmlns="http://www.w3.org/TR/REC-html40">
+    <head>
+      <meta charset="utf-8">
+      <title>余艳主任初诊信息完善</title>
+      <!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom><w:DoNotOptimizeForBrowser/></w:WordDocument></xml><![endif]-->
+      <style>
+        @page { size: A4; margin: 16mm 14mm; }
+        body { font-family: "Microsoft YaHei", "PingFang SC", SimSun, sans-serif; color: #172033; font-size: 10.5pt; line-height: 1.5; }
+      </style>
+    </head>
+    <body>
+      <h1 style="text-align:center;font-size:16pt;color:#0f172a;margin:0 0 4pt;font-weight:bold;">余艳主任初诊信息完善</h1>
+      <p style="text-align:center;color:#64748b;font-size:9.5pt;margin:0 0 12pt;padding-bottom:8pt;border-bottom:2pt solid #2563eb;">填写日期：${dateStr}　　姓名：${esc(name)}</p>
+      ${body}
+    </body>
+    </html>
+  `;
+}
+
+/* ===== 手机端兼容下载工具（支持 Web Share API 兜底） ===== */
+async function triggerDownloadOrShare(blob, filename) {
+  // 1. 优先尝试手机系统原生“分享/保存文件”面板（iOS Safari / 部分安卓浏览器最稳）
+  try {
+    const file = new File([blob], filename, { type: blob.type });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: filename });
+      return 'shared';
+    }
+  } catch (e) {
+    if (e && e.name === 'AbortError') return 'cancelled';
+  }
+
+  // 2. 常规 <a> download 下载
+  try {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 1500);
+    return 'downloaded';
+  } catch (e) {
+    return 'failed';
+  }
+}
+
+async function exportWord() {
+  const sections = collectReport();
+  const wordHTML = buildWordDocumentHTML(sections);
+  const filename = getExportFileName('doc');
+  const blob = new Blob(['\ufeff', wordHTML], { type: 'application/msword;charset=utf-8' });
+
+  const res = await triggerDownloadOrShare(blob, filename);
+  if (res === 'shared') {
+    showToast('已打开分享/保存面板，请选择“存储到文件”或发送');
+  } else if (res === 'downloaded') {
+    showToast(isInApp ? '如微信内未弹出下载，请右上角“在浏览器打开”重试' : '已开始下载 Word 文档（.doc）');
+  } else if (res === 'failed') {
+    showToast('当前环境拦截下载，请点击右上角“在浏览器打开”');
+  }
+}
+
+/* ===== 导出 PDF（html2pdf.js + 手机端 Share/Blob 兼容，失败降级 @media print） ===== */
+function fallbackPrint(html) {
+  const pr = document.getElementById('printReport');
+  pr.innerHTML = html;
+  document.body.classList.add('printing');
+  setTimeout(() => {
+    window.print();
+    setTimeout(() => {
+      document.body.classList.remove('printing');
+      pr.innerHTML = '';
+    }, 600);
+  }, 80);
+}
+window.addEventListener('afterprint', () => {
+  document.body.classList.remove('printing');
+  document.getElementById('printReport').innerHTML = '';
+});
+
+async function exportPdf() {
+  const sections = collectReport();
+  const reportHTML = buildReportHTML(sections);
+  const filename = getExportFileName('pdf');
+
+  if (typeof window.html2pdf !== 'function') {
+    showToast('正在打开打印视图，请选择“另存为 PDF”');
+    fallbackPrint(reportHTML);
+    return;
+  }
+
+  const holder = document.createElement('div');
+  holder.style.cssText = 'position:fixed;left:-9999px;top:0;width:794px;background:#fff;padding:18px;z-index:-1;';
+  holder.innerHTML = reportHTML;
+  document.body.appendChild(holder);
+
+  const btn = document.getElementById('exportPdfBtn');
+  const modalBtn = document.getElementById('modalExportPdfBtn');
+  btn.disabled = true; modalBtn.disabled = true;
+  showToast('正在生成 A4 PDF，请稍候…', 3500);
+
+  try {
+    const target = holder.querySelector('#reportContent');
+    const worker = window.html2pdf().set({
+      margin: [10, 10, 12, 10],
+      filename,
+      image: { type: 'jpeg', quality: 0.96 },
+      html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+      pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+    }).from(target);
+
+    const pdfBlob = await worker.outputPdf('blob');
+    const res = await triggerDownloadOrShare(pdfBlob, filename);
+    if (res === 'shared') {
+      showToast('已打开分享/保存面板，请选择“存储到文件”或发送');
+    } else if (res === 'downloaded') {
+      showToast(isInApp ? '如微信内未弹出下载，请右上角“在浏览器打开”重试' : 'PDF 已生成并开始下载');
+    } else if (res === 'failed') {
+      showToast('直接下载受限，已为您切换打印另存为 PDF');
+      fallbackPrint(reportHTML);
+    }
+  } catch (err) {
+    showToast('直接下载失败，已为您切换打印另存为 PDF');
+    fallbackPrint(reportHTML);
+  } finally {
+    document.body.removeChild(holder);
+    btn.disabled = false; modalBtn.disabled = false;
+  }
+}
+
+/* ===== 报告预览弹窗 ===== */
+const previewModal = document.getElementById('previewModal');
+const reportStage = document.getElementById('reportStage');
+document.getElementById('previewReportBtn').onclick = () => {
+  reportStage.innerHTML = buildReportHTML(collectReport());
+  previewModal.classList.remove('hidden');
+};
+document.getElementById('closePreviewBtn').onclick = () => previewModal.classList.add('hidden');
+previewModal.addEventListener('click', e => { if (e.target === previewModal) previewModal.classList.add('hidden'); });
+
+document.getElementById('exportWordBtn').onclick = exportWord;
+document.getElementById('modalExportWordBtn').onclick = exportWord;
+document.getElementById('exportPdfBtn').onclick = exportPdf;
+document.getElementById('modalExportPdfBtn').onclick = exportPdf;
+</script>
+</body>
+</html>
